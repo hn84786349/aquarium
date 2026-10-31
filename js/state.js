@@ -28,8 +28,10 @@ function spawnFish(sp, x, y, growth, hunger = 70) {
   return f;
 }
 
+// 背景的加成取買過的最高的那一個（跟目前顯示哪個背景無關，外觀可以自由切換）
+const bgBest = () => state.ownedBg.reduce((m, id) => BG[id].bonus > m.bonus ? BG[id] : m, BG.fresh);
 function calcBonus() {
-  const b = { value: BG[state.bg].bonus, drop: 0, hunger: 0, breed: 0, growth: 0, offline: 0 };
+  const b = { value: bgBest().bonus, drop: 0, hunger: 0, breed: 0, growth: 0, offline: 0 };
   // 造景的功能取最高等級（跟目前選的外觀無關）
   for (const p of SCENE) {
     const lv = state.scene[p.id].lv; if (!lv) continue;

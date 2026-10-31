@@ -117,12 +117,14 @@ function renderTab() {
   } else if (tab === 'starshop') {
     h += renderStarShop();
   } else if (tab === 'bg') {
-    h += `<p class="hint">更漂亮的背景還會提高寶物價值！</p>`;
+    const best = bgBest();
+    h += `<div class="bonus">目前背景加成：寶物價值 <b>+${Math.round(best.bonus * 100)}%</b>（來自「${best.name}」）</div>
+      <p class="hint">買過的背景，加成一律取最高的那一個；想看哪個背景都可以隨時切換，不會影響加成。更漂亮的背景加成更高喔！</p>`;
     for (const bg of BGS) {
       const own = state.ownedBg.includes(bg.id), on = state.bg === bg.id;
       h += `<div class="card ${on ? 'sel' : ''}"><div class="swatch" style="background:linear-gradient(${bg.top},${bg.bot} 75%,${bg.sand[0]} 76%)"></div>
-        <div class="info"><b>${bg.name}</b><small>寶物價值 +${Math.round(bg.bonus * 100)}%</small></div>
-        ${on ? '<button class="on" disabled>使用中</button>' : own ? `<button data-act="useBg" data-arg="${bg.id}">使用</button>` : bg.starPrice ? costBtn('buyBg', bg.id, bg.starPrice, '兌換', '', true) : costBtn('buyBg', bg.id, bg.price, '購買')}</div>`;
+        <div class="info"><b>${bg.name}</b><small>寶物價值 +${Math.round(bg.bonus * 100)}%${own && bg !== best && bg.bonus < best.bonus ? '・已擁有，只換外觀' : ''}</small></div>
+        ${on ? '<button class="on" disabled>顯示中</button>' : own ? `<button data-act="useBg" data-arg="${bg.id}">換成這個</button>` : bg.starPrice ? costBtn('buyBg', bg.id, bg.starPrice, '兌換', '', true) : costBtn('buyBg', bg.id, bg.price, '購買')}</div>`;
     }
   } else if (tab === 'mine') {
     h += `<h3>🐠 我的魚（${state.fish.length}/${capacity()}）</h3><p class="hint">累計賺得 💰${fmt(state.earned)}</p>
