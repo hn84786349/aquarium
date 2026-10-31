@@ -188,7 +188,7 @@ function renderTab() {
           : `<button data-act="toggleShow" data-arg="${sp.id}" ${state.starShown.length >= MAX_SHOWN ? `disabled title="最多放 ${MAX_SHOWN} 隻"` : ''}>放入</button>`}</div>`;
     }
     if (locked > 1) h += `<p class="hint">🔒 還有 ${locked - 1} 種更夢幻的生物等待解鎖…</p>`;
-    h += `<p class="hint">✨ 用星星兌換的限定背景（星河幻境、彩虹天堂等 ${BGS.filter(b => b.starPrice).length} 種）在「背景」頁，限定造景（${SCENE.filter(p => p.star).map(p => p.name).join('、')}）在「設備・造景」頁。</p>`;
+    h += `<p class="hint">✨ 用星星兌換的限定背景（星河幻境、夢境永恆等 ${BGS.filter(b => b.starPrice).length} 種）在「背景」頁，限定造景（${SCENE.filter(p => p.star).map(p => p.name).join('、')}）在「設備・造景」頁。</p>`;
   }
   tabEl.innerHTML = h;
   refreshAfford();

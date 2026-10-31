@@ -149,6 +149,14 @@ const THEME = {
   lotuspond:   { rock: '#4a8a88', plant: ['#2a8a5a', '#7ae0a0'], caus: .14, snowGlow: false },
   crystalhall: { rock: '#6a78c0', plant: ['#7a8ae0', '#c8f0ff'], caus: .13, snowGlow: false },
   heaven:      { rock: '#b8b0e8', plant: ['#f0a8d0', '#fff0a0'], caus: .14, snowGlow: false },
+  aurorabay:    { rock: '#1d3a6a', plant: ['#2a6a7a', '#7affd0'], caus: .04, snowGlow: true },
+  firefly:      { rock: '#1c4a3c', plant: ['#1f6a3a', '#b8ff7a'], caus: .05, snowGlow: true },
+  pearlpalace:  { rock: '#c89ac8', plant: ['#f0a0c8', '#fff0d0'], caus: .14, snowGlow: false },
+  snowcrystal:  { rock: '#a8c8e8', plant: ['#6aa8d8', '#e8fbff'], caus: .13, snowGlow: false },
+  dawn:         { rock: '#d89a9a', plant: ['#f0a070', '#fff0a0'], caus: .15, snowGlow: false },
+  nebulabloom:  { rock: '#4a2a7a', plant: ['#8a3ac0', '#ff9ae8'], caus: .04, snowGlow: true },
+  phoenixsky:   { rock: '#c8785a', plant: ['#e86a4a', '#ffe070'], caus: .14, snowGlow: false },
+  eternaldream: { rock: '#c0b0f0', plant: ['#ff9ad0', '#a0f0ff'], caus: .15, snowGlow: false },
 };
 let PLANTS = [];
 function buildBg() {

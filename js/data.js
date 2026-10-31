@@ -266,7 +266,7 @@ const FOODS = [
 ];
 const FD = Object.fromEntries(FOODS.map(f => [f.id, f]));
 
-// 10 種金幣背景（由便宜到貴，越貴寶物價值加成越高；價格配合魚的進度拉長）＋ 7 種星星背景（越貴越夢幻）
+// 10 種金幣背景（由便宜到貴，越貴寶物價值加成越高；價格配合魚的進度拉長）＋ 15 種星星背景（越貴越夢幻）
 const BGS = [
   { id: 'fresh',   name: '清澈淡水',   price: 0,       bonus: 0,    top: '#8ee3ff', bot: '#1a6fa8', sand: ['#f1dfae', '#d9bf82'], ray: .10 },
   { id: 'reef',    name: '熱帶珊瑚礁', price: 1000,     bonus: 0.05, top: '#5ff0e0', bot: '#0a7a9a', sand: ['#ffd9c9', '#e9ad92'], ray: .12 },
@@ -285,6 +285,15 @@ const BGS = [
   { id: 'lotuspond',   name: '蓮花仙池',   starPrice: 3500,  bonus: 0.50, top: '#c8f4e8', bot: '#1e6a78', sand: ['#f0ecd0', '#c8c49a'], ray: .14 },
   { id: 'crystalhall', name: '水晶宮殿',   starPrice: 7000,  bonus: 0.55, top: '#c8ecff', bot: '#28307a', sand: ['#e8f0ff', '#aab8e8'], ray: .1 },
   { id: 'heaven',      name: '彩虹天堂',   starPrice: 15000, bonus: 0.60, top: '#fff4fb', bot: '#7a9ae8', sand: ['#fff8e8', '#f0d8b8'], ray: .16 },
+  // 第二批星星背景：寶物價值 +65% ～ +100%，每 5% 一個，畫法在 bg-extra.js
+  { id: 'aurorabay',    name: '極光星灣',   starPrice: 30000,   bonus: 0.65, top: '#0a2a4a', bot: '#05061a', sand: ['#5a6aa0', '#2a3260'], ray: .03 },
+  { id: 'firefly',      name: '螢火仙境',   starPrice: 60000,   bonus: 0.70, top: '#12382e', bot: '#030f0c', sand: ['#4a6a4a', '#223a2a'], ray: .04 },
+  { id: 'pearlpalace',  name: '珍珠貝宮',   starPrice: 120000,  bonus: 0.75, top: '#ffe8f0', bot: '#8a6ac8', sand: ['#fff4f4', '#f0d0e0'], ray: .14 },
+  { id: 'snowcrystal',  name: '雪晶幻海',   starPrice: 250000,  bonus: 0.80, top: '#eaf8ff', bot: '#4a7ac0', sand: ['#ffffff', '#cfe0f4'], ray: .12 },
+  { id: 'dawn',         name: '晨曦聖海',   starPrice: 500000,  bonus: 0.85, top: '#fff0c0', bot: '#e8708a', sand: ['#fff4d8', '#f0c898'], ray: .2 },
+  { id: 'nebulabloom',  name: '星雲花海',   starPrice: 1000000, bonus: 0.90, top: '#3a0e5e', bot: '#0a0420', sand: ['#7a4aa0', '#3a2260'], ray: .02 },
+  { id: 'phoenixsky',   name: '鳳凰天宮',   starPrice: 2000000, bonus: 0.95, top: '#ffd890', bot: '#9a3a6a', sand: ['#fff0c8', '#e8b878'], ray: .18 },
+  { id: 'eternaldream', name: '夢境永恆',   starPrice: 4000000, bonus: 1.00, top: '#ffeefa', bot: '#6a8aff', sand: ['#fff8fc', '#f0d8f4'], ray: .2 },
 ];
 const BG = Object.fromEntries(BGS.map(b => [b.id, b]));
 

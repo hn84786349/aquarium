@@ -117,7 +117,8 @@ const lanternSpr = () => cachedSprite('lantern', 60, (c, S) => {
 const glowSpr = col => cachedSprite('glow' + col, 32, (c, S) => { glowDot(c, S / 2, S / 2, S / 2, col, .9); c.fillStyle = '#ffffff'; circle(c, S / 2, S / 2, S * .07); c.fill(); });
 let CRYSTAL_TIPS = [];
 function drawStarBgStatic(c, bg, r, stage) {
-  const id = bg.id;
+  const id = bg.id, X = EXTRA_BG[id]; // 第二批背景在 bg-extra.js
+  if (X) { if (X[stage]) X[stage](c, r); return; }
   if (stage === 'sky') {
     if (id === 'bubblepink') {
       // 粉彩的柔焦光點
@@ -184,7 +185,8 @@ function drawStarBgStatic(c, bg, r, stage) {
   }
 }
 function drawStarBgDynamic(bg) {
-  const id = bg.id, c = ctx;
+  const id = bg.id, c = ctx, X = EXTRA_BG[id];
+  if (X) { if (X.dyn) { c.save(); X.dyn(c); c.restore(); } return; }
   if (id === 'bubblepink') {
     const sp = bubbleSpr();
     for (let i = 0; i < 18; i++) { const rr = 5 + (i % 4) * 3, x = ((i * 173.3 + Math.sin(T * .8 + i) * 20) % W + W) % W, y = FLOOR - ((T * (18 + i % 5 * 6) + i * 97) % (FLOOR - 30)); c.drawImage(sp, x - rr, y - rr, rr * 2, rr * 2); }
