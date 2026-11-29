@@ -188,3 +188,4 @@ select{font:inherit;font-size:15px;background:var(--panel);color:var(--text);bor
 @media (min-width:700px){ body.menu-open #toast{left:calc((100vw - min(440px,94vw)) / 2)} }
 .sortRow{margin:2px 0 8px}.sortRow button{width:100%}
 button.foldBtn{min-width:48px;margin-left:auto;font-size:18px}
+.modeRow{display:flex;gap:8px;margin:0 0 10px}.modeRow button{flex:1}

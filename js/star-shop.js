@@ -60,7 +60,12 @@ function renderStarShop() {
       ${left > POTION_MAX - POTION_TIME ? '<button disabled>已達上限</button>' : costBtn('buyPotion', id, potionPrice(id), left ? '延長' : '兌換', '', true)}</div>` });
   }
   h += sortItems(pots);
-  h += `<h4>🐌 蝸牛造型</h4>${state.snailLv ? '' : '<p class="hint">先在「設備・造景」買撿寶蝸牛，才看得到造型喔。</p>'}`;
+  return h;
+}
+// 蝸牛造型（在「寵物」頁）
+function renderSnailSkins() {
+  let h = '';
+  h += `<h4>🐌 蝸牛造型</h4>${state.snailLv ? '' : '<p class="hint">先在「寵物」頁買撿寶蝸牛，才看得到造型喔。</p>'}`;
   const skins = [];
   for (const id in SNAIL_SKINS) {
     const k = SNAIL_SKINS[id], own = id === 'normal' || (state.ownedSkins || []).includes(id), on = (state.snailSkin || 'normal') === id;

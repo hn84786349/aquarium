@@ -69,7 +69,7 @@ Object.assign(ACTIONS, {
   seriesGo(id) {
     const sp = SP[id]; if (!sp) return;
     if (sp.tier > shopLimit()) return toast(`🔒 ${sp.name}還沒出現在商店，買到更高級的魚就會慢慢解鎖`);
-    shopFocus = id; clearTimeout(shopFocusT); setTab('shop');
+    shopFocus = id; clearTimeout(shopFocusT); state.shopMode = 'fish'; setTab('shop');
     // 捲到卡片剛好在上方「水族箱數量」欄的下面，金色框才不會被擋住
     setTimeout(() => {
       const el = document.getElementById('shop-' + id); if (!el) return;

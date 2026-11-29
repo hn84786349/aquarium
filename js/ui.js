@@ -77,10 +77,14 @@ const fmtTime = sec => sec < 60 ? `${sec} 秒` : sec < 3600 ? (sec % 60 ? `${Mat
 // 魚頁、夢幻魚頁的排序：價值由低到高（預設）或由高到低，選擇會記起來
 // 依價格排序一組卡片：k 是價格（null＝已經買滿，永遠排最後）
 const sortItems = items => { const a = items.filter(x => x.k != null).sort((x, y) => x.k - y.k); if (state.sortDesc) a.reverse(); return a.concat(items.filter(x => x.k == null)).map(x => x.html).join(''); };
+// 商店「魚」頁最上面：切換普通魚／夢幻魚
+const modeRow = () => `<div class="modeRow"><button class="${state.shopMode === 'dream' ? 'ghost' : 'on'}" data-act="shopMode" data-arg="fish">🐟 魚</button><button class="${state.shopMode === 'dream' ? 'on' : 'ghost'}" data-act="shopMode" data-arg="dream">🌟 夢幻魚</button></div>`;
 const sortRow = () => `<div class="sortRow"><button class="ghost" data-act="toggleSort">↕ 排序：${state.sortDesc ? '價值 高 → 低' : '價值 低 → 高'}（點一下切換）</button></div>`;
 function renderTab() {
   let h = '';
-  if (tab === 'shop') {
+  const view = tab === 'shop' && state.shopMode === 'dream' ? 'star' : tab; // 商店「魚」頁可以切換成夢幻魚
+  if (view === 'shop') {
+    h += modeRow();
     const full = state.fish.length >= capacity();
     // 目前魚的數量／上限，快滿變黃、滿了變紅
     const n = state.fish.length, cap = capacity(), capCol = full ? 'var(--bad)' : n >= cap * .8 ? 'var(--accent)' : 'var(--good)';
@@ -101,6 +105,10 @@ function renderTab() {
     }
     if (hidden > 0) cards.push(`<div class="card"><div class="ico">🔒</div><div class="info"><b>還有 ${hidden} 種更稀有的魚</b><small>買到更高級的魚，就會出現新的魚種（越後面越華麗夢幻）</small></div></div>`);
     h += (state.sortDesc ? cards.reverse() : cards).join('');
+  } else if (tab === 'pets') {
+    h += `<h3>🐾 寵物夥伴</h3><p class="hint">寵物會陪著你，一起照顧水族箱。</p>`;
+    h += snailCardHtml();
+    h += renderSnailSkins();
   } else if (tab === 'decor') {
     const r = B.raw;
     h += `<h3>🔧 設備</h3>` + sortRow(); const eq = [];
@@ -109,8 +117,6 @@ function renderTab() {
     eq.push({ k: state.feederLv < FEEDER_MAX ? feederCost(state.feederLv) : null, html: `<div class="card"><div class="ico">🤖</div><div class="info"><b>自動餵食器 Lv.${state.feederLv}</b><small>${state.feederLv ? `有魚肚子餓時，每 ${feederInterval(state.feederLv)} 秒自動投放目前選擇的飼料` : '有魚肚子餓時自動投放飼料（會扣飼料錢）'}</small>${state.feederLv < FEEDER_MAX ? `<small>下一級：每 ${feederInterval(state.feederLv + 1)} 秒一顆</small>` : ''}</div>
       <div class="buyCol">${state.feederLv ? `<button class="${state.feederOff ? 'ghost' : 'on'}" data-act="toggleFeeder">${state.feederOff ? '⏸️ 已關閉' : '▶️ 開啟中'}</button>` : ''}
       ${state.feederLv < FEEDER_MAX ? costBtn('buyFeeder', '', feederCost(state.feederLv), state.feederLv ? '升級' : '購買') : '<button disabled>MAX</button>'}</div></div>` });
-    eq.push({ k: state.snailLv < SNAIL_MAX ? snailCost(state.snailLv) : null, html: `<div class="card"><div class="ico">🐌</div><div class="info"><b>撿寶蝸牛 Lv.${state.snailLv}</b><small>${state.snailLv ? `自動去撿沉在沙上的寶物（速度 ${snailSpeed(state.snailLv)}${snailCount() > 1 ? '，兩隻分左右邊' : ''}）` : '幫你自動撿沙地上的寶物'}</small>${state.snailLv > 0 && state.snailLv < 4 ? '<small>Lv.4 起會多一隻蝸牛</small>' : ''}</div>
-      ${state.snailLv < SNAIL_MAX ? costBtn('buySnail', '', snailCost(state.snailLv), state.snailLv ? '升級' : '購買') : '<button disabled>MAX</button>'}</div>` });
     for (const k in EQUIP) {
       const e = EQUIP[k], lv = state[k + 'Lv'] || 0;
       eq.push({ k: lv < 3 ? e.costs[lv] : null, html: `<div class="card"><div class="ico">${e.icon}</div><div class="info"><b>${e.name} Lv.${lv}</b><small>${e.desc(lv)}</small>${lv < 3 ? `<small>下一級：${e.desc(lv + 1)}</small>` : ''}</div>
@@ -182,7 +188,8 @@ function renderTab() {
     h += `<h4>🎮 玩法說明</h4><div class="bonus">・點水族箱投放飼料；右上角「🍤 餵食」按鈕可以換飼料，或切換成「🔍 查看」。<br>・點或滑過寶物就能撿起來換金幣。<br>・「🔍 查看」時點魚可以看狀態、賣出或放生（放生可以得到⭐星星）。<br>・同種的成魚兩隻以上吃飽（飽食度 40% 以上）就會開始繁殖倒數，時間到大家一起生：1～3 對生 1 隻、4～5 對生 2 隻、6～7 對生 3 隻、8～9 對生 4 隻、10 對以上生 5 隻（空位不夠時會少生）。倒數時間跟對數無關，城堡等造景和繁殖燈可以縮短。<br>・離線時也會繁殖，但每一對最多生一隻，小魚要回來餵才會長大。小魚吃飼料會長大。<br>・「🔍 查看」時點沙地上的造景可以升級或換外觀。<br>・星星可以在「商店 → ⭐夢幻魚」兌換夢幻生物。<br>・右上角 🎁 每天可以領禮物，還有 3 個每日任務。<br>・📸 可以幫水族箱拍照，分享給家人。<br>・偶爾會有神秘訪客游過，點牠會送禮物喔！<br>・「🔍 查看」時點魚會摸摸牠，魚會開心轉一圈。常摸、常餵的魚親密度會變高（最多 5 顆心），每顆心寶物價值 +2%；3 顆心以上的魚，在查看模式按住水族箱會游過來找你。<br>・右上角 🫧 每 10 分鐘可以玩一次「戳泡泡」，30 秒內點破泡泡拿金幣（有紅點代表可以玩）。<br>・「收藏 → 📚 系列」：85 種魚分成 9 個系列，圖鑑看過就算收集；收集和稀有色各有 25%、50%、100% 三個階段，達成會自動得到星星和寶物加成，稀有色階段還會提高該系列生出稀有色的機率。<br>・數字的單位：萬 → 億 → 兆 → A → B → C…，每一級都是前一級的一萬倍（1A = 1 萬兆）。<br>・「設定」可以換背景音樂、打開大字模式；魚很多覺得卡的時候，可以打開省電模式。</div>`;
     h += `<h4>⚠️ 重新開始</h4><div ${col}><button class="ghost" data-act="reset">↺ 重新開始（清除所有進度）</button></div>`;
   }
-  else if (tab === 'star') {
+  else if (view === 'star') {
+    h += modeRow();
     h += `<div class="bonus">把魚「放生」回大海就能獲得星星，越高階越多（每種魚放生的星星數，在「魚」頁的卡片上看得到）。<br>累計獲得 ⭐${fmt(state.starEarned)}</div>`;
     h += `<h4>🌟 夢幻魚（展示中 ${state.starShown.length}/${MAX_SHOWN}）　目前 ⭐${fmt(state.stars)}</h4><p class="hint">每種只能兌換一隻，不用餵食、不佔水族箱空間，產出的寶物更值錢。水族箱最多同時放 ${MAX_SHOWN} 隻，可以自由選擇要放哪幾隻。</p>`;
     let locked = 0; const cards = [];
@@ -207,6 +214,9 @@ function renderTab() {
   tabEl.innerHTML = h;
   refreshAfford();
 }
+// 撿寶蝸牛的卡片（在「寵物」頁）
+const snailCardHtml = () => `<div class="card"><div class="ico">🐌</div><div class="info"><b>撿寶蝸牛 Lv.${state.snailLv}</b><small>${state.snailLv ? `自動去撿沉在沙上的寶物（速度 ${snailSpeed(state.snailLv)}${snailCount() > 1 ? '，兩隻分左右邊' : ''}）` : '幫你自動撿沙地上的寶物'}</small>${state.snailLv > 0 && state.snailLv < 4 ? '<small>Lv.4 起會多一隻蝸牛</small>' : ''}</div>
+      ${state.snailLv < SNAIL_MAX ? costBtn('buySnail', '', snailCost(state.snailLv), state.snailLv ? '升級' : '購買') : '<button disabled>MAX</button>'}</div>`;
 // 造景卡片：預覽圖、目前等級與功能、下一級、外觀選擇
 function sceneCard(p) {
   const st = state.scene[p.id], lv = st.lv, show = st.look || lv || 1;
@@ -249,6 +259,7 @@ const ACTIONS = {
   buyCap() { if (state.capLv < CAP_MAX_LV && pay(capCost(state.capLv))) { state.capLv++; toast(`水族箱擴充到 ${capacity()} 隻！`); } },
   toggleFeeder() { state.feederOff = !state.feederOff; toast(`🤖 自動餵食器：${state.feederOff ? '關閉' : '開啟'}`); },
   buyFeeder() { if (state.feederLv < FEEDER_MAX && pay(feederCost(state.feederLv))) { state.feederLv++; toast(`自動餵食器 Lv.${state.feederLv}`); } },
+  shopMode(m) { state.shopMode = m === 'dream' ? 'dream' : 'fish'; tabEl.scrollTop = 0; },
   buySnail() { if (state.snailLv < SNAIL_MAX && pay(snailCost(state.snailLv))) { state.snailLv++; if (state.snailLv === 4) snails[1].x = W * .75; toast(state.snailLv === 4 ? '🐌 撿寶蝸牛 Lv.4，多了一隻蝸牛幫忙！' : `撿寶蝸牛 Lv.${state.snailLv}`); } },
   buyEquip(k) {
     const e = EQUIP[k], key = k + 'Lv', lv = state[key] || 0;
