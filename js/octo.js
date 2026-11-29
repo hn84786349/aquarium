@@ -64,6 +64,7 @@ async function octoFinish(quit) {
   state.octoDate = todayStr(); if (stars) { state.stars += stars; state.starEarned += stars; }
   updateGiftDot(); save(); if (menuOpen && tab === 'daily') renderTab();
   await ask(`🐙 猜杯子結束！\n\n猜中 ${OCTO.correct} / ${OCTO_ROUNDS.length} 次\n獲得 💰${fmt(OCTO.coins)}${stars ? `　⭐${stars}（全部猜中的獎勵！）` : ''}\n\n明天小章魚還會再來找你玩喔。`, '好', null);
+  if (all) addPieces(2, '猜杯子全中');
 }
 // ====== 畫面 ======
 function drawOctopus(c, x, y, s, happy, tm) {

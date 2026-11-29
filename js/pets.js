@@ -16,9 +16,10 @@ const SNAIL_SKILLS = [
 // 價格跟著進度變：Lv1 約 15 分鐘收入，之後每級 ×4（最少 2,000）
 const petCost = lv => Math.max(2000, nice(rewardCoins(900 * Math.pow(4, lv))));
 const P = () => state.pets || (state.pets = { shellLv: 0, starLv: 0, shellAt: 0, starCd: 0, buffEnd: 0, skin: { shell: 'normal', star: 'normal' }, own: { shell: [], star: [] } });
-const shellInterval = () => SHELL_MIN[P().shellLv - 1] * 60000, shellValue = () => rewardCoins(SHELL_SEC[P().shellLv - 1]);
+const shellInterval = () => SHELL_MIN[P().shellLv - 1] * 60000 * (P().skin.shell === 'royal' ? .75 : 1), shellValue = () => Math.round(rewardCoins(SHELL_SEC[P().shellLv - 1]) * (P().skin.shell === 'twin' ? 1.5 : 1));
+const starPct = () => STAR_PCT[P().starLv - 1] + (P().skin.star === 'comet' ? .08 : 0), starDur = () => STAR_MIN[P().starLv - 1] * 60000 * (P().skin.star === 'sun' ? 1.5 : 1), starCool = () => STAR_CD_MIN * 60000 * (P().skin.star === 'moon' ? .7 : 1);
 const buffOn = () => P().starLv > 0 && Date.now() < P().buffEnd;
-const buffPct = () => buffOn() ? STAR_PCT[P().starLv - 1] : 0;
+const buffPct = () => buffOn() ? P().buffPct || STAR_PCT[P().starLv - 1] : 0;
 // calcBonus 會呼叫（離線收益不算祝福）
 function applyPets(B) { if (!potionPause && buffOn()) B.value *= 1 + buffPct(); }
 
@@ -31,6 +32,10 @@ const PET_SKINS = {
     gold:    { name: '金珍珠貝', cost: 1500, a: '#ffe680', b: '#f0b830', rim: '#b8820c', in: '#fff4c0', pearl: '#fff8d8', glow: '#ffe070', sparkle: true },
     rainbow: { name: '彩虹貝',   cost: 3000, a: '#ffffff', b: '#ffffff', rim: '#c8b8e8', in: '#fff0fa', pearl: '#ffffff', glow: '#ffe0f8', rainbow: true, sparkle: true },
     galaxy:  { name: '星河貝',   cost: 6000, a: '#4a38a8', b: '#2a1c78', rim: '#8a70e8', in: '#7a60d0', pearl: '#e8e0ff', glow: '#a890ff', stars: true, sparkle: true },
+    // 藏寶圖寶箱的隱藏造型：除了更華麗，還有小本領
+    twin:    { name: '雙子珍珠貝', hidden: true, desc: '一次吐出兩顆珍珠，珍珠價值 ×1.5', a: '#d8f0ff', b: '#a8d0f0', rim: '#6a98c8', in: '#f0f8ff', pearl: '#ffffff', glow: '#c8e8ff', sparkle: true, twin: true },
+    royal:   { name: '龍宮御貝',   hidden: true, desc: '吐珍珠的間隔縮短 25%', a: '#7affd8', b: '#2ab898', rim: '#e8b830', in: '#d8fff0', pearl: '#fff4c0', glow: '#80ffe0', sparkle: true },
+    prism:   { name: '稜光貝',     hidden: true, desc: '有 15% 機會吐出 3 倍價值的珍珠', a: '#fff0d8', b: '#ffd0f0', rim: '#c8a0ff', in: '#fff8ff', pearl: '#ffffff', glow: '#ffe8ff', rainbow: true, sparkle: true },
   },
   star: {
     normal:  { name: '橘紅海星', cost: 0,    a: '#ff9a68', b: '#e8663c', dot: '#ffd0a8', glow: '#ffc890' },
@@ -39,6 +44,9 @@ const PET_SKINS = {
     crystal: { name: '水晶海星', cost: 1500, a: '#d8f4ff', b: '#88cdf2', dot: '#ffffff', glow: '#bce8ff', sparkle: true },
     rainbow: { name: '彩虹海星', cost: 3000, a: '#ffffff', b: '#ffffff', dot: '#ffffff', glow: '#ffe0f8', rainbow: true, sparkle: true },
     galaxy:  { name: '星空海星', cost: 6000, a: '#6a52d0', b: '#3a2a90', dot: '#ffe8a0', glow: '#a890ff', stars: true, sparkle: true },
+    sun:     { name: '太陽海星', hidden: true, desc: '祝福的持續時間 ×1.5', a: '#fff070', b: '#ffa020', dot: '#fff8c8', glow: '#ffd860', sparkle: true },
+    moon:    { name: '月亮海星', hidden: true, desc: '祝福的冷卻時間縮短 30%', a: '#e8e8ff', b: '#a8b0e8', dot: '#ffffff', glow: '#c8d0ff', stars: true, sparkle: true },
+    comet:   { name: '彗星海星', hidden: true, desc: '祝福的加成再多 +8%', a: '#a0f0ff', b: '#4a90ff', dot: '#ffffff', glow: '#80d0ff', stars: true, sparkle: true },
   },
 };
 const petSkin = kind => PET_SKINS[kind][P().skin[kind]] || PET_SKINS[kind].normal;
@@ -59,8 +67,10 @@ function drawShellPet(c, x, y, s, sk, ready, tm) {
   if (ready) {
     petShellFan(c, hy, R, 1.05, sk, 1);   // 後面的殼蓋（顏色錯開一格，和前面的下殼分得出來）
     c.fillStyle = sk.in; c.beginPath(); c.ellipse(0, hy - s * .1, R * .78, s * .2, 0, Math.PI, 0); c.fill();
-    const py = hy - s * .26 + bob; halo(c, 0, py, s * .34, sk.glow, .9);
-    const g = c.createRadialGradient(-s * .04, py - s * .04, 1, 0, py, s * .15); g.addColorStop(0, '#ffffff'); g.addColorStop(1, sk.pearl); c.fillStyle = g; circle(c, 0, py, s * .13); c.fill();
+    for (const px of sk.twin ? [-s * .14, s * .14] : [0]) {
+      const py = hy - s * .26 + bob; halo(c, px, py, s * .34, sk.glow, .9);
+      const g = c.createRadialGradient(px - s * .04, py - s * .04, 1, px, py, s * .15); g.addColorStop(0, '#ffffff'); g.addColorStop(1, sk.pearl); c.fillStyle = g; circle(c, px, py, s * (sk.twin ? .1 : .13)); c.fill();
+    }
     petShellFan(c, hy, R, .5, sk, 0);                                                      // 前面的下殼
   } else petShellFan(c, hy, R, .95, sk, 0);
   c.strokeStyle = sk.rim; c.lineWidth = Math.max(1, s * .03); c.lineCap = 'round'; c.beginPath(); c.moveTo(-R * .94, hy); c.lineTo(R * .94, hy); c.stroke();
@@ -116,7 +126,8 @@ function petTap(p) {
     const q = shellPos();
     if (Math.abs(p.x - q.x) < 52 && Math.abs(p.y - q.y) < 52) {
       if (!shellReady()) { toast(`🦪 小貝殼還在準備珍珠，約 ${fmtDur(Math.ceil((pt.shellAt - Date.now()) / 1000))} 後`); return true; }
-      const v = shellValue(); state.coins += v; state.earned += v; bumpPill(); pt.shellAt = Date.now() + shellInterval();
+      let v = shellValue(); if (P().skin.shell === 'prism' && Math.random() < .15) { v *= 3; floatText(q.x, q.y - 70, '✨ 3 倍珍珠！', '#ffe8ff'); }
+      state.coins += v; state.earned += v; bumpPill(); pt.shellAt = Date.now() + shellInterval();
       floatText(q.x + 30, q.y - 40, `🦪 +${fmt(v)}`, '#fff6c8');
       for (let i = 0; i < 8; i++) particles.push({ x: q.x + rand(-26, 26), y: q.y - rand(10, 40), vy: -rand(30, 70), life: 1.2, icon: i % 2 ? '✨' : '🤍' });
       return true;
@@ -126,8 +137,8 @@ function petTap(p) {
     const q = starPos();
     if (Math.hypot(p.x - q.x, p.y - q.y) < 44) {
       if (!starReady()) { toast(buffOn() ? `🌟 祝福進行中：寶物價值 +${Math.round(buffPct() * 100)}%，還剩 ${fmtDur(Math.ceil((pt.buffEnd - Date.now()) / 1000))}` : `⭐ 小海星還在休息，約 ${fmtDur(Math.ceil((pt.starCd - Date.now()) / 1000))} 後`); return true; }
-      pt.buffEnd = Date.now() + STAR_MIN[pt.starLv - 1] * 60000; pt.starCd = Date.now() + STAR_CD_MIN * 60000; calcBonus(); petTick();
-      toast(`🌟 小海星的祝福！寶物價值 +${Math.round(STAR_PCT[pt.starLv - 1] * 100)}%，持續 ${STAR_MIN[pt.starLv - 1]} 分鐘`);
+      pt.buffPct = starPct(); pt.buffEnd = Date.now() + starDur(); pt.starCd = Date.now() + starCool(); calcBonus(); petTick();
+      toast(`🌟 小海星的祝福！寶物價值 +${Math.round(starPct() * 100)}%，持續 ${Math.round(starDur() / 60000 * 10) / 10} 分鐘`);
       for (let i = 0; i < 12; i++) particles.push({ x: q.x + rand(-30, 40), y: q.y + rand(-40, 30), vy: -rand(20, 60), life: 1.4, icon: i % 2 ? '⭐' : '✨' });
       return true;
     }
@@ -176,7 +187,8 @@ function renderPets() {
     const items = [], p = P();
     for (const id in PET_SKINS[kind]) {
       const k = PET_SKINS[kind][id], own = id === 'normal' || p.own[kind].includes(id), on = p.skin[kind] === id;
-      items.push({ k: k.cost, html: `<div class="card ${on ? 'sel' : ''}"><img src="${petPrev(kind, id)}" alt="" style="width:66px;height:44px;object-fit:contain"><div class="info"><b>${k.name}</b><small>${id === 'normal' ? '預設造型' : '只換外觀'}</small></div>
+      if (k.hidden && !own) continue; // 藏寶圖寶箱的隱藏造型，還沒拿到就先不顯示
+      items.push({ k: k.cost, html: `<div class="card ${on ? 'sel' : ''}"><img src="${petPrev(kind, id)}" alt="" style="width:66px;height:44px;object-fit:contain"><div class="info"><b>${k.name}</b><small>${k.hidden ? `🗺️ 藏寶圖專屬・${k.desc}` : id === 'normal' ? '預設造型' : '只換外觀'}</small></div>
         ${on ? '<button class="on" disabled>使用中</button>' : own ? `<button data-act="usePetSkin" data-arg="${kind}:${id}">使用</button>` : costBtn('buyPetSkin', `${kind}:${id}`, k.cost, '兌換', '', true)}</div>` });
     }
     h += sortItems(items);

@@ -9,7 +9,7 @@ function startShower() {
   const n = 5 + Math.floor(Math.random() * 3), at = [];
   for (let i = 0; i < n; i++) at.push(3 + i * (SHOWER_TIME - 8) / n + rand(0, 1.5));
   shower = { t: 0, at };
-  toast('🌠 流星雨來了！掉到沙地上的金色星星要自己點來撿喔！');
+  toast('🌠 流星雨來了！掉到沙地上的金色星星要自己點來撿喔！'); if (mapDrops().length < 3) setTimeout(spawnMapDrop, 9000); // 流星雨過程中，會另外掉下一片藏寶圖碎片
 }
 function updateMeteor(dt) {
   if (hideAll()) return; // 戳泡泡、猜杯子時整個暫停

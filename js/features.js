@@ -101,7 +101,7 @@ function taskProg(id, k = 1) {
   if (!state.daily || state.daily.date !== todayStr()) return;
   for (const t of state.daily.tasks) if (t.id === id && !t.done) {
     t.p = Math.min(t.n, t.p + k);
-    if (t.p >= t.n) { t.done = true; grant(rewardCoins(300), rewardStars(), `📅 完成每日任務「${TASKS[id].name(t.n)}」！`); if (menuOpen && tab === 'daily' && !panelPressed) renderTab(); }
+    if (t.p >= t.n) { t.done = true; grant(rewardCoins(300), rewardStars(), `📅 完成每日任務「${TASKS[id].name(t.n)}」！`); setTimeout(() => addPieces(1, '每日任務'), 2000); if (menuOpen && tab === 'daily' && !panelPressed) renderTab(); }
     else dailyDirty = true;
   }
 }
@@ -110,7 +110,7 @@ function claimGift() {
   const y = new Date(); y.setDate(y.getDate() - 1);
   d.streak = d.last === todayStr(y) ? (d.streak || 0) + 1 : 1; d.last = todayStr(); d.gift = true;
   const k = 1 + Math.min(d.streak, 7) * .15;
-  grant(rewardCoins(600 * k), rewardStars() * (d.streak % 7 === 0 ? 3 : 1), `🎁 每日禮物（連續 ${d.streak} 天）`);
+  grant(rewardCoins(600 * k), rewardStars() * (d.streak % 7 === 0 ? 3 : 1), `🎁 每日禮物（連續 ${d.streak} 天）`); setTimeout(() => addPieces(1, '每日禮物'), 2000);
   updateGiftDot();
 }
 const updateGiftDot = () => $('#giftBtn').classList.toggle('dot', !!state.daily && !state.daily.gift || !!state.wish && !state.wish.opened || !!state.order && !state.order.seen || !octoPlayed());
@@ -169,19 +169,30 @@ function renderCollect() {
 
 // ====== 拍照分享 ======
 let photoFile = null;
+let photoBase = null; // 拍下來的原始畫面，換相框時用它重新合成
 function takePhoto() {
   const cv = document.createElement('canvas'); cv.width = canvas.width; cv.height = canvas.height;
-  const c = cv.getContext('2d'); c.drawImage(canvas, 0, 0);
-  const k = canvas.width / W, d = new Date(), label = `🐠 夢幻水族箱　${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`;
-  c.font = `bold ${Math.round(20 * k)}px "Noto Sans TC","PingFang TC",sans-serif`; c.textAlign = 'right'; c.textBaseline = 'bottom';
-  c.lineWidth = 5 * k; c.strokeStyle = 'rgba(0,0,0,0.45)'; c.strokeText(label, cv.width - 14 * k, cv.height - 10 * k);
-  c.fillStyle = '#ffffff'; c.fillText(label, cv.width - 14 * k, cv.height - 10 * k);
-  const url = cv.toDataURL('image/jpeg', .9);
+  cv.getContext('2d').drawImage(canvas, 0, 0); photoBase = cv;
   $('#flash').classList.remove('go'); void $('#flash').offsetWidth; $('#flash').classList.add('go');
-  $('#photoImg').src = url; $('#photoBox').hidden = false; photoFile = null;
+  $('#photoBox').hidden = false; composePhoto();
+}
+// 原始照片 ＋ 相框（藏寶圖寶箱的獎勵）＋ 日期文字
+function composePhoto() {
+  if (!photoBase) return;
+  const cv = document.createElement('canvas'); cv.width = photoBase.width; cv.height = photoBase.height;
+  const c = cv.getContext('2d'); c.drawImage(photoBase, 0, 0);
+  const k = canvas.width / W, d = new Date(), label = `🐠 夢幻水族箱　${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`;
+  if (M().frame && FRAMES[M().frame]) drawPhotoFrame(c, M().frame, cv.width, cv.height, k);
+  c.font = `bold ${Math.round(20 * k)}px "Noto Sans TC","PingFang TC",sans-serif`; c.textAlign = 'right'; c.textBaseline = 'bottom';
+  c.lineWidth = 5 * k; c.strokeStyle = 'rgba(0,0,0,0.45)'; c.strokeText(label, cv.width - 30 * k, cv.height - 22 * k);
+  c.fillStyle = '#ffffff'; c.fillText(label, cv.width - 30 * k, cv.height - 22 * k);
+  const url = cv.toDataURL('image/jpeg', .9);
+  $('#photoImg').src = url; photoFile = null;
   $('#photoShare').textContent = navigator.share ? '分享' : '下載照片';
+  $('#photoFrame').textContent = M().frame && FRAMES[M().frame] ? `🖼️ 相框：${FRAMES[M().frame].name}` : '🖼️ 相框';
   cv.toBlob(b => { photoFile = new File([b], `水族箱-${d.getFullYear()}${d.getMonth() + 1}${d.getDate()}.jpg`, { type: 'image/jpeg' }); }, 'image/jpeg', .9);
 }
+$('#photoFrame').onclick = () => pickFrame();
 $('#photoBtn').onclick = takePhoto;
 $('#photoClose').onclick = () => { $('#photoBox').hidden = true; };
 $('#photoShare').onclick = async () => {

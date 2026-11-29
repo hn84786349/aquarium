@@ -54,6 +54,7 @@ canvas.addEventListener('pointerdown', e => {
   if (octoBusy()) { octoTap(p); return; }
   if (POP.on) { popAt(p); return; }
   if (petTap(p)) return; // 寵物（小貝殼、小海星）排在最前面，餵食模式也點得到
+  if (mapTap(p)) return; // 藏寶圖碎片：又大又亮，點到就撿起來
   if (bottleAt(p)) { openBottle(); return; }
   if (tapMeteor(p)) return;
   if (visitorAt(p)) { tapVisitor(); return; }

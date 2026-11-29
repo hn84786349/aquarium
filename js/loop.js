@@ -32,7 +32,7 @@ function frame(now) {
   }
   secT += dt;
   if (secT > 1) {
-    secT = 0; checkAch(); checkSeries(); updatePopDot(); potionTick(); petTick(); updateLite(); wishTick(); orderTick();
+    secT = 0; checkAch(); checkSeries(); updatePopDot(); potionTick(); petTick(); updateLite(); wishTick(); orderTick(); mapTick();
     if (state.daily.date !== todayStr()) { newDay(); updateEvent(); }
   }
   if (saveT > 5) { saveT = 0; save(); }
@@ -67,7 +67,7 @@ function offlineBreed(sec) {
     state.breedT[sp.id] = Math.min(prog - rounds * sp.breedTime, sp.breedTime * .99);
     for (let i = 0; i < n; i++) {
       const a = el[i * 2], baby = spawnFish(sp.id, a.x + rand(-20, 20), a.y + rand(-15, 15), nurseryGrowth(), 60);
-      if (Math.random() < shinyRate(sp.id)) baby.shiny = Math.random() < .5 ? 'gold' : 'white';
+      if (mapShiny(sp.id) || Math.random() < shinyRate(sp.id)) baby.shiny = Math.random() < .5 ? 'gold' : 'white';
       dexSee(sp.id, baby.shiny); state.stats.born++; born.push(baby);
     }
   }

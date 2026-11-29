@@ -240,7 +240,7 @@ function updateFishCard() {
     return;
   }
   const sp = SP[f.sp];
-  el.innerHTML = `<b>${f.shiny ? '✨' : ''}${f.name}</b>　<small>${f.shiny ? SHINY_NAME[f.shiny] : ''}${sp.name}・${stageName(f)}</small><button class="ghost mini" data-rename="${f.id}">✏️ 改名</button>
+  el.innerHTML = `<b>${f.shiny ? '✨' : ''}${f.name}</b>　<small>${f.shiny ? SHINY_NAME[f.shiny] : ''}${sp.name}・${stageName(f)}</small><button class="ghost mini" data-rename="${f.id}">✏️ 改名</button><button class="ghost mini" data-hat="${f.id}">🎩 帽子</button>
     ${SERIES_OF[sp.id] ? `<div><small style="color:var(--muted)">📚 ${SERIES_OF[sp.id].icon}${SERIES_OF[sp.id].name}${seriesMul(sp.id) > 1 ? `・寶物 +${Math.round((seriesMul(sp.id) - 1) * 100)}%` : ''}</small></div>` : ''}
     <div>親密度 ${heartStr(f)} <small>${Math.floor(f.love || 0)}/100${hearts(f) ? `・寶物 +${hearts(f) * 2}%` : ''}</small></div>
     <div>飽食度 ${Math.round(f.hunger)}%<div class="bar"><i style="width:${f.hunger}%;background:${f.hunger < 30 ? 'var(--bad)' : 'var(--good)'}"></i></div></div>
@@ -251,6 +251,7 @@ function updateFishCard() {
 $('#fishCard').addEventListener('click', e => {
   if (e.target.dataset.close) { selFishId = null; updateFishCard(); }
   if (e.target.dataset.rename) openRename(+e.target.dataset.rename);
+  if (e.target.dataset.hat) pickHat(+e.target.dataset.hat);
   if (e.target.dataset.sell) sellFish(+e.target.dataset.sell);
   if (e.target.dataset.release) releaseFish(+e.target.dataset.release);
   if (e.target.dataset.unshow) { ACTIONS.toggleShow(e.target.dataset.unshow); renderTab(); save(); }

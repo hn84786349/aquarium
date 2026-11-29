@@ -34,8 +34,8 @@ function calcBonus() {
   const b = { value: bgBest().bonus, drop: 0, hunger: 0, breed: 0, growth: 0, offline: 0 };
   // 造景的功能取最高等級（跟目前選的外觀無關）
   for (const p of SCENE) {
-    const lv = state.scene[p.id].lv; if (!lv) continue;
-    const amt = p.per[lv - 1];
+    const st = state.scene[p.id], lv = st.lv; if (!lv) continue;
+    const amt = p.per[lv >= 5 ? 4 + (st.x || 0) : lv - 1]; // 第 5 級之後，藏寶圖專屬外觀（第 6、7 級）功能更強
     if (p.eff === 'all') for (const k in b) b[k] += amt; else b[p.eff] += amt;
   }
   if ((state.snailLv || 0) >= 5) b.offline += .15; // 蝸牛 Lv5「離線幫手」：離線收益 +15%
@@ -59,12 +59,14 @@ function load(fromCode) {
       state.fish = (s.fish || []).filter(f => SP[f.sp]);
       state.treasures = (s.treasures || []).filter(t => TREASURE[t.type]);
       state.scene = newScene();
-      for (const id in s.scene || {}) if (SCN[id]) { const lv = clamp(s.scene[id].lv | 0, 0, 5); state.scene[id] = { lv, look: clamp(s.scene[id].look | 0, 0, lv) }; }
+      for (const id in s.scene || {}) if (SCN[id]) { const lv = clamp(s.scene[id].lv | 0, 0, 5), x = lv >= 5 ? clamp(s.scene[id].x | 0, 0, 2) : 0; state.scene[id] = { lv, x, look: clamp(s.scene[id].look | 0, 0, lv >= 5 ? 5 + x : lv) }; }
       if (s.decorItems) migrateDecor(s.decorItems);
       delete state.decorItems; delete state.slots;
       state.starOwned = (state.starOwned || []).filter(id => SSP[id]);
       state.starShown = (state.starShown || []).filter(id => state.starOwned.includes(id)).slice(0, MAX_SHOWN);
       state.ownedBg = (state.ownedBg || ['fresh']).filter(id => BG[id]);
+      state.mapDrops = Array.isArray(state.mapDrops) ? state.mapDrops.filter(d => d && isFinite(d.x) && isFinite(d.y)) : [];
+      if (state.mapPieces) { M().pieces += state.mapPieces; delete state.mapPieces; } // 舊版先存起來的碎片
       // 圖鑑：把現在擁有的魚都記進去
       state.maxTier = Math.max(state.maxTier || 0, ...state.fish.map(f => SP[f.sp].tier));
       for (const f of state.fish) { state.dex.seen[f.sp] = 1; if (f.shiny && !state.dex.shiny[f.sp]) state.dex.shiny[f.sp] = f.shiny; }
@@ -158,6 +160,8 @@ const THEME = {
   nebulabloom:  { rock: '#4a2a7a', plant: ['#8a3ac0', '#ff9ae8'], caus: .04, snowGlow: true },
   phoenixsky:   { rock: '#c8785a', plant: ['#e86a4a', '#ffe070'], caus: .14, snowGlow: false },
   eternaldream: { rock: '#c0b0f0', plant: ['#ff9ad0', '#a0f0ff'], caus: .15, snowGlow: false },
+  treasurecove: { rock: '#2a7a8a', plant: ['#e8a020', '#fff0a0'], caus: .16, snowGlow: false },
+  starpalace:   { rock: '#3a2a80', plant: ['#8a6ae0', '#ffd870'], caus: .05, snowGlow: true },
 };
 let PLANTS = [];
 function buildBg() {
@@ -244,10 +248,10 @@ function drawBgStatic(c, bg) {
     const bgl = c.createLinearGradient(0, FLOOR - 120, 0, H); bgl.addColorStop(0, 'rgba(255,90,30,0)'); bgl.addColorStop(1, 'rgba(255,90,30,0.25)');
     c.fillStyle = bgl; c.fillRect(0, FLOOR - 120, W, H);
   }
-  if (bg.starPrice) drawStarBgStatic(c, bg, r, 'sky');
+  if (bg.starPrice || bg.map) drawStarBgStatic(c, bg, r, 'sky');
   // 遠景岩壁（兩層，越遠越朦朧）
   lpRidge(c, r, FLOOR - 70, 170, 110, th.rock, bg.bot, .55);
-  if (bg.starPrice) drawStarBgStatic(c, bg, r, 'far');
+  if (bg.starPrice || bg.map) drawStarBgStatic(c, bg, r, 'far');
   // 主題遠景
   if (bg.id === 'kelp') {
     for (let i = 0; i < 16; i++) {

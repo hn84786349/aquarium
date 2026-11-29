@@ -42,7 +42,7 @@ $('#menuBack').onclick = () => { if (performance.now() - menuOpenedAt > 450) clo
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && menuOpen) closeMenu(); });
 // 上層分頁：商店（魚、夢幻魚、設備・造景、背景）／我的魚
 function setTab(t) {
-  const top = t === 'mine' || t === 'settings' ? t : ['dex', 'series', 'ach', 'daily'].includes(t) ? 'collect' : 'store';
+  const top = t === 'mine' || t === 'settings' ? t : ['dex', 'series', 'ach', 'daily', 'map'].includes(t) ? 'collect' : 'store';
   tab = t; if (top === 'store') storeTab = t; if (top === 'collect') collectTab = t;
   document.querySelectorAll('#tabs button, #tabs2 button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
   document.querySelectorAll('#topTabs button').forEach(b => b.classList.toggle('on', b.dataset.top === top));
@@ -136,8 +136,8 @@ function renderTab() {
     for (const bg of BGS) {
       const own = state.ownedBg.includes(bg.id), on = state.bg === bg.id;
       bgs.push({ k: bg.bonus, html: `<div class="card ${on ? 'sel' : ''}"><div class="swatch" style="background:linear-gradient(${bg.top},${bg.bot} 75%,${bg.sand[0]} 76%)"></div>
-        <div class="info"><b>${bg.name}</b><small>寶物價值 +${Math.round(bg.bonus * 100)}%${own && bg !== best && bg.bonus < best.bonus ? '・已擁有，只換外觀' : ''}</small></div>
-        ${on ? '<button class="on" disabled>顯示中</button>' : own ? `<button data-act="useBg" data-arg="${bg.id}">換成這個</button>` : bg.starPrice ? costBtn('buyBg', bg.id, bg.starPrice, '兌換', '', true) : costBtn('buyBg', bg.id, bg.price, '購買')}</div>` });
+        <div class="info"><b>${bg.name}</b><small>${bg.map ? '🗺️ 藏寶圖專屬・' : ''}寶物價值 +${Math.round(bg.bonus * 100)}%${own && bg !== best && bg.bonus < best.bonus ? '・已擁有，只換外觀' : ''}</small></div>
+        ${on ? '<button class="on" disabled>顯示中</button>' : own ? `<button data-act="useBg" data-arg="${bg.id}">換成這個</button>` : bg.map ? '<button disabled>🗺️ 寶箱專屬</button>' : bg.starPrice ? costBtn('buyBg', bg.id, bg.starPrice, '兌換', '', true) : costBtn('buyBg', bg.id, bg.price, '購買')}</div>` });
     }
     h += sortItems(bgs); // 背景依寶物價值加成排序
   } else if (tab === 'mine') {
@@ -173,6 +173,8 @@ function renderTab() {
     }
     if (state.fish.length) h += `<div class="row" style="margin-top:16px;flex-direction:column;align-items:stretch;gap:10px"><button class="ghost" data-act="sellAll">💰 販賣全部的魚<span class="sub">（${state.fish.length} 隻，共 💰${fmt(state.fish.reduce((a, f) => a + sellPrice(f), 0))}）</span></button>
       <button class="ghost" data-act="releaseAll">🌊 放生全部的魚<span class="sub">（${state.fish.length} 隻，共 ⭐${fmt(state.fish.reduce((a, f) => a + releaseStars(f), 0))}）</span></button></div>`;
+  } else if (tab === 'map') {
+    h += renderMap();
   } else if (tab === 'series') {
     h += renderSeries();
   } else if (['dex', 'ach', 'daily'].includes(tab)) {
@@ -217,11 +219,11 @@ function renderTab() {
 function sceneCard(p) {
   const st = state.scene[p.id], lv = st.lv, show = st.look || lv || 1;
   const up = lv < 5 ? costBtn('upScene', p.id, scenePrice(p, lv + 1), lv ? '升級' : '購買', '', p.star) : '<button disabled>MAX</button>';
-  const looks = lv ? `<div class="looks"><span>外觀</span>${[1, 2, 3, 4, 5].map(n => n <= lv ? `<button class="chip ${st.look === n ? 'on' : ''}" data-act="lookScene" data-arg="${p.id}:${n}" aria-label="外觀 Lv.${n} ${p.lv[n - 1]}">${n}</button>` : `<button class="chip" disabled aria-label="尚未解鎖">${n}</button>`).join('')}<button class="chip ${st.look === 0 ? 'on' : ''}" data-act="lookScene" data-arg="${p.id}:0">隱藏</button></div>` : '<span></span>';
+  const looks = lv ? `<div class="looks"><span>外觀</span>${[1, 2, 3, 4, 5].map(n => n <= lv ? `<button class="chip ${st.look === n ? 'on' : ''}" data-act="lookScene" data-arg="${p.id}:${n}" aria-label="外觀 Lv.${n} ${p.lv[n - 1]}">${n}</button>` : `<button class="chip" disabled aria-label="尚未解鎖">${n}</button>`).join('')}${lv >= 5 ? [6, 7].map(n => (st.x || 0) >= n - 5 ? `<button class="chip ${st.look === n ? 'on' : ''}" data-act="lookScene" data-arg="${p.id}:${n}" aria-label="藏寶圖專屬外觀 ${p.lv[n - 1]}">✨${n}</button>` : `<button class="chip" disabled aria-label="藏寶圖寶箱才能得到">🗺️</button>`).join('') : ''}<button class="chip ${st.look === 0 ? 'on' : ''}" data-act="lookScene" data-arg="${p.id}:0">隱藏</button></div>` : '<span></span>';
   return `<div class="card scene ${selPiece === p.id ? 'sel' : ''}" id="sc-${p.id}"><div class="row top"><img class="thumb" src="${sceneThumb(p, show)}" alt="" style="${lv ? '' : 'opacity:.55'}">
     <div class="info"><b>${p.icon} ${p.name}${lv ? ` <span class="tier">Lv.${lv}</span>` : ''}</b>
-    <small>${lv ? `「${p.lv[lv - 1]}」${sceneEff(p, lv)}` : '尚未擁有'}</small>
-    <small>${lv < 5 ? `下一級「${p.lv[lv]}」：${sceneEff(p, lv + 1)}` : '已經是最高等級 ✨'}</small></div></div>
+    <small>${lv ? `「${p.lv[lv >= 5 ? 4 + (st.x || 0) : lv - 1]}」${sceneEff(p, lv >= 5 ? 5 + (st.x || 0) : lv)}` : '尚未擁有'}</small>
+    <small>${lv < 5 ? `下一級「${p.lv[lv]}」：${sceneEff(p, lv + 1)}` : (st.x || 0) >= 2 ? '🗺️ 藏寶圖專屬外觀都收集齊了 ✨' : '已經是最高等級 ✨　藏寶圖寶箱有機會得到專屬外觀'}</small></div></div>
     <div class="row bottom">${looks}${up}</div></div>`;
 }
 function openScene(id) {
@@ -276,7 +278,7 @@ const ACTIONS = {
     calcBonus(); toast(`${p.icon} ${p.name}升級到 Lv.${st.lv}「${p.lv[st.lv - 1]}」！`);
     const { x, y } = scenePos(p); for (let i = 0; i < 8; i++) particles.push({ x: x + rand(-30, 30), y: y - rand(10, 60), vy: -rand(15, 40), life: 1.4, icon: '✨' });
   },
-  lookScene(arg) { const [id, n] = arg.split(':'), st = state.scene[id]; if (st && +n <= st.lv) { st.look = +n; selPiece = id; sceneT = -1; } },
+  lookScene(arg) { const [id, n] = arg.split(':'), st = state.scene[id]; if (st && +n <= (st.lv >= 5 ? 5 + (st.x || 0) : st.lv)) { st.look = +n; selPiece = id; sceneT = -1; } },
   viewFish(id) { viewMode = true; updateModeLabel(); selFishId = +id; closeMenu(); updateFishCard(); },
   sellFish(id) { sellFish(+id); },
   sellAll(id) { sellAll(id); },

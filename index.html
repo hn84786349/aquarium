@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>夢幻水族箱</title>
-<link rel="stylesheet" href="css/style.css?v=20261030">
+<link rel="stylesheet" href="css/style.css?v=20261032">
 </head>
 <body>
 <div id="stage">
@@ -23,6 +23,7 @@
     <span class="pill" id="fishPill">🐟 0/0</span>
     <span class="pill" id="potionPill" hidden></span>
     <span class="pill" id="blessPill" hidden></span>
+    <span class="pill" id="mapPill" hidden></span>
   </div>
   <div id="ctrls">
     <button id="modeFeed" class="on" aria-haspopup="true" aria-expanded="false">🍤 餵食</button>
@@ -52,51 +53,57 @@
     <button data-tab="series">📚 系列</button>
     <button data-tab="ach">🏆 成就</button>
     <button data-tab="daily">📅 每日</button>
+    <button data-tab="map">🗺️ 藏寶圖</button>
   </nav>
   <div id="tab"></div>
 </aside>
 <div id="toast"></div>
 <div id="welcome" class="modal" hidden><div class="box" role="dialog" aria-modal="true"><p id="welcomeMsg"></p><div class="big" id="welcomeAmt"></div><p id="welcomeBorn"></p><div class="row"><button id="welcomeOk" class="on">收下金幣</button></div></div></div>
 <div id="saveBox" class="modal" hidden><div class="box" role="dialog" aria-modal="true"><p id="saveTitle"></p><a id="saveLink" class="bigLink" hidden target="_blank" rel="noopener">🔗 直接開啟新網站並帶入進度<small>最簡單，不用複製貼上</small></a><textarea id="saveText" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="存檔碼"></textarea><div class="row"><button class="ghost" id="saveCancel">關閉</button><button id="saveOk" class="on">複製</button></div></div></div>
-<div id="photoBox" class="modal" hidden><div class="box" role="dialog" aria-modal="true"><p>📸 拍好了！可以分享給家人，或長按照片儲存。</p><img id="photoImg" alt="水族箱照片"><div class="row"><button class="ghost" id="photoClose">關閉</button><button id="photoShare" class="on">分享</button></div></div></div>
+<div id="photoBox" class="modal" hidden><div class="box" role="dialog" aria-modal="true"><p>📸 拍好了！可以分享給家人，或長按照片儲存。</p><img id="photoImg" alt="水族箱照片"><div class="row"><button class="ghost" id="photoClose">關閉</button><button class="ghost" id="photoFrame">🖼️ 相框</button><button id="photoShare" class="on">分享</button></div></div></div>
 <div id="nameBox" class="modal" hidden><div class="box" role="dialog" aria-modal="true"><p>✏️ 幫牠取個新名字（最多 8 個字）</p><input id="nameInput" maxlength="8" autocomplete="off"><div class="row"><button class="ghost" id="nameCancel">取消</button><button id="nameOk" class="on">確定</button></div></div></div>
 <div id="flash"></div>
+<div id="chestBox" class="modal" hidden><div class="box" role="dialog" aria-modal="true"><div id="chestStage"></div><div class="row"><button id="chestOk" class="on" hidden>收下</button></div></div></div>
+<div id="pickBox" class="modal" hidden><div class="box" role="dialog" aria-modal="true"><h3 id="pickTitle"></h3><p id="pickNote" class="small" hidden></p><div id="pickList"></div><div class="row"><button class="ghost" id="pickClose">關閉</button></div></div></div>
 <div id="ask" class="modal" hidden><div class="box" role="dialog" aria-modal="true"><p id="askMsg"></p><div class="row"><button class="ghost" id="askNo">取消</button><button id="askYes">確定</button></div></div></div>
 
 <!-- 遊戲程式依功能拆成多個檔案，順序不能換（後面的檔案會用到前面的東西） -->
-<script src="js/core.js?v=20261030"></script>
-<script src="js/scene.js?v=20261030"></script>
-<script src="js/state.js?v=20261030"></script>
-<script src="js/fish-base.js?v=20261030"></script>
-<script src="js/fish-models.js?v=20261030"></script>
-<script src="js/fish-models-2.js?v=20261030"></script>
-<script src="js/fish-models-3.js?v=20261030"></script>
-<script src="js/fish-models-4.js?v=20261030"></script>
-<script src="js/fish-models-5.js?v=20261030"></script>
-<script src="js/fish-models-6.js?v=20261030"></script>
-<script src="js/fish-draw.js?v=20261030"></script>
-<script src="js/dream-fish-2.js?v=20261030"></script>
-<script src="js/dream-fish-3.js?v=20261030"></script>
-<script src="js/dream-fish-4.js?v=20261030"></script>
-<script src="js/dream-fish-5.js?v=20261030"></script>
-<script src="js/dream-fish-6.js?v=20261030"></script>
-<script src="js/data.js?v=20261030"></script>
-<script src="js/update.js?v=20261030"></script>
-<script src="js/render.js?v=20261030"></script>
-<script src="js/input.js?v=20261030"></script>
-<script src="js/cloud.js?v=20261030"></script>
-<script src="js/ui.js?v=20261030"></script>
-<script src="js/features.js?v=20261030"></script>
-<script src="js/star-shop.js?v=20261030"></script>
-<script src="js/series.js?v=20261030"></script>
-<script src="js/bg-extra.js?v=20261030"></script>
-<script src="js/pets.js?v=20261030"></script>
-<script src="js/wish.js?v=20261030"></script>
-<script src="js/order.js?v=20261030"></script>
-<script src="js/octo.js?v=20261030"></script>
-<script src="js/meteor.js?v=20261030"></script>
-<script src="js/loop.js?v=20261030"></script>
-<script src="js/music.js?v=20261030"></script>
-<script src="js/main.js?v=20261030"></script>
+<script src="js/core.js?v=20261032"></script>
+<script src="js/scene.js?v=20261032"></script>
+<script src="js/state.js?v=20261032"></script>
+<script src="js/fish-base.js?v=20261032"></script>
+<script src="js/fish-models.js?v=20261032"></script>
+<script src="js/fish-models-2.js?v=20261032"></script>
+<script src="js/fish-models-3.js?v=20261032"></script>
+<script src="js/fish-models-4.js?v=20261032"></script>
+<script src="js/fish-models-5.js?v=20261032"></script>
+<script src="js/fish-models-6.js?v=20261032"></script>
+<script src="js/fish-draw.js?v=20261032"></script>
+<script src="js/dream-fish-2.js?v=20261032"></script>
+<script src="js/dream-fish-3.js?v=20261032"></script>
+<script src="js/dream-fish-4.js?v=20261032"></script>
+<script src="js/dream-fish-5.js?v=20261032"></script>
+<script src="js/dream-fish-6.js?v=20261032"></script>
+<script src="js/data.js?v=20261032"></script>
+<script src="js/update.js?v=20261032"></script>
+<script src="js/render.js?v=20261032"></script>
+<script src="js/input.js?v=20261032"></script>
+<script src="js/cloud.js?v=20261032"></script>
+<script src="js/ui.js?v=20261032"></script>
+<script src="js/features.js?v=20261032"></script>
+<script src="js/star-shop.js?v=20261032"></script>
+<script src="js/series.js?v=20261032"></script>
+<script src="js/bg-extra.js?v=20261032"></script>
+<script src="js/pets.js?v=20261032"></script>
+<script src="js/wish.js?v=20261032"></script>
+<script src="js/order.js?v=20261032"></script>
+<script src="js/octo.js?v=20261032"></script>
+<script src="js/map-items.js?v=20261032"></script>
+<script src="js/scene-extra.js?v=20261032"></script>
+<script src="js/map.js?v=20261032"></script>
+<script src="js/meteor.js?v=20261032"></script>
+<script src="js/loop.js?v=20261032"></script>
+<script src="js/music.js?v=20261032"></script>
+<script src="js/main.js?v=20261032"></script>
 </body>
 </html>

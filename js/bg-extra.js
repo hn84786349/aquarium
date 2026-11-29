@@ -140,3 +140,40 @@ EXTRA_BG.eternaldream = {
     c.globalAlpha = 1; for (let i = 0; i < 10; i++) twinkle(c, (i * 131 + 40) % W, 30 + (i * 53) % (FLOOR - 200), 5, i + T * .3, '#fff4c8');
   },
 };
+
+// ====== 藏寶圖寶箱專屬的背景（+105%、+110%）======
+// 黃金寶藏灣：碧綠的海水，海底散落著寶箱、金幣和寶石，金色的氣泡不斷浮起
+function treasureChest(c, x, y, s, open) {
+  polyFill(c, [[x - s, y], [x - s, y - s * .6], [x + s, y - s * .6], [x + s, y]], '#8a5a2a'); polyFill(c, [[x - s, y - s * .6], [x + s, y - s * .6], [x + s, y - s * .72], [x - s, y - s * .72]], '#6a4018');
+  c.fillStyle = '#ffd23a'; c.fillRect(x - s * .12, y - s * .6, s * .24, s * .5); c.fillRect(x - s, y - s * .3, s * 2, s * .1);
+  c.beginPath(); c.moveTo(x - s, y - s * .72); c.quadraticCurveTo(x, y - s * (open ? 1.9 : 1.45), x + s, y - s * .72); c.fillStyle = '#a06a30'; c.fill();
+  if (open) { glowDot(c, x, y - s * .9, s * 1.3, '#ffe070', .8); for (let i = 0; i < 6; i++) { c.fillStyle = i % 2 ? '#ffd23a' : '#fff0a0'; circle(c, x + (i - 2.5) * s * .28, y - s * (.75 + (i % 3) * .1), s * .14); c.fill(); } }
+}
+EXTRA_BG.treasurecove = {
+  sky: c => { glowDot(c, W * .5, 20, 420, '#fff4b0', .75); glowDot(c, W * .2, 120, 220, '#90fff0', .4); },
+  far: (c, r) => {
+    for (const [fx, s, open] of [[W * .16, 34, true], [W * .5, 44, false], [W * .82, 36, true]]) { treasureChest(c, fx, FLOOR + 4, s, open); }
+    for (let i = 0; i < 26; i++) { const x = r() * W, y = FLOOR - r() * 12; c.fillStyle = r() < .3 ? '#ff6a8a' : '#ffd23a'; circle(c, x, y, 3 + r() * 4); c.fill(); }
+  },
+  dyn: c => {
+    const sp = glowSpr('#ffe070');
+    for (let i = 0; i < 18; i++) { const x = ((i * 157 + Math.sin(T * .7 + i) * 24) % W + W) % W, y = FLOOR - ((T * (16 + i % 4 * 6) + i * 83) % (FLOOR - 20)), s = 8 + (i % 3) * 4; c.globalAlpha = .75; c.drawImage(sp, x - s, y - s, s * 2, s * 2); }
+    c.globalAlpha = 1; for (let i = 0; i < 8; i++) twinkle(c, W * (.08 + i * .12), FLOOR - 16 - (i % 3) * 14, 6, i + T * .3, '#fff4b0');
+  },
+};
+// 星辰龍宮：深藍紫色的夜空，一座發光的金色龍宮浮在海底，流星劃過
+EXTRA_BG.starpalace = {
+  sky: (c, r) => { for (const [x, y, rr, col] of [[W * .2, 150, 260, '#7a60ff'], [W * .75, 110, 300, '#ff80d8'], [W * .5, 240, 240, '#60b0ff']]) glowDot(c, x, y, rr, col, .3); bgStars(c, r, 220, FLOOR - 170, '255,248,220'); },
+  far: c => {
+    const px = W / 2; c.fillStyle = 'rgba(30,20,80,0.75)';
+    for (let k = 0; k < 4; k++) { const y = FLOOR - 66 - k * 66, w = 240 - k * 46; c.beginPath(); c.moveTo(px - w, y + 18); c.lineTo(px - w * .55, y); c.lineTo(px, y - 24); c.lineTo(px + w * .55, y); c.lineTo(px + w, y + 18); c.lineTo(px + w * .8, y + 24); c.lineTo(px - w * .8, y + 24); c.fill(); c.fillRect(px - w * .6, y + 24, w * 1.2, 44);
+      c.strokeStyle = '#ffd860'; c.lineWidth = 3; c.beginPath(); c.moveTo(px - w, y + 18); c.lineTo(px - w * .55, y); c.lineTo(px, y - 24); c.lineTo(px + w * .55, y); c.lineTo(px + w, y + 18); c.stroke(); }
+    for (const sx of [W * .13, W * .87]) { c.fillStyle = 'rgba(30,20,80,0.75)'; c.fillRect(sx - 12, FLOOR - 220, 24, 230); c.fillStyle = '#ffd860'; c.fillRect(sx - 56, FLOOR - 232, 112, 14); }
+    glowDot(c, px, FLOOR - 290, 90, '#fff0a0', .8);
+  },
+  dyn: c => {
+    for (let i = 0; i < 22; i++) { const x = ((i * 137 + 40) % (W - 80)) + 40, y = FLOOR - 40 - ((i * 53) % 220); if (Math.sin(T * 1.6 + i * 2.3) > -.2) { c.fillStyle = `rgba(255,224,120,${.4 + .5 * Math.abs(Math.sin(T * 1.6 + i * 2.3))})`; c.fillRect(x, y, 5, 7); } }
+    const t = (T * .16) % 1.6; if (t < 1) { const x0 = W * 1.0 - t * W * 1.1, y0 = 40 + t * 150; const g = c.createLinearGradient(x0, y0, x0 + 150, y0 - 60); g.addColorStop(0, 'rgba(255,255,255,0.9)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.strokeStyle = g; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0 + 150, y0 - 60); c.stroke(); }
+    for (let i = 0; i < 10; i++) twinkle(c, (i * 131 + 30) % W, 30 + (i * 59) % (FLOOR - 200), 5, i + T * .25, '#fff4c8');
+  },
+};

@@ -104,7 +104,7 @@ function updateBreeding(dt) {
         for (let k = 0; k < 6; k++) particles.push({ x: x + rand(-20, 20), y: y + rand(-10, 10), vy: -rand(20, 45), life: 1.6, icon: '💗' });
         if (n === 1) floatText(x, y - 25, `${sp.name}寶寶「${baby.name}」誕生了！`, '#ffb3d9');
         // 小機率生出稀有色（金色／白色）的小魚
-        if (Math.random() < shinyRate(sp.id)) { // 系列收集的稀有色階段會提高機率
+        if (mapShiny(sp.id) || Math.random() < shinyRate(sp.id)) { // 系列收集的稀有色階段會提高機率
           baby.shiny = Math.random() < .5 ? 'gold' : 'white'; shinies.push(baby);
           for (let k = 0; k < 12; k++) particles.push({ x: x + rand(-30, 30), y: y + rand(-20, 20), vy: -rand(20, 60), life: 2, icon: '✨' });
         }
@@ -120,7 +120,7 @@ function updateBreeding(dt) {
 function update(dt) {
   T += dt;
   updatePop(dt); if (followPt.t > 0) followPt.t = dragging && viewMode ? 2.5 : followPt.t - dt; // 手指按住不放時一直跟著
-  updateVisitor(dt); updateMeteor(dt); updateBottle(dt); updateOcto(dt);
+  updateVisitor(dt); updateMeteor(dt); updateBottle(dt); updateOcto(dt); updateMap(dt);
   for (const f of state.fish) updateFish(f, dt);
   for (const f of starFish) updateStarFish(f, dt);
   for (let i = releasing.length - 1; i >= 0; i--) {
@@ -161,9 +161,10 @@ function update(dt) {
       const dx = best.x - sn.x; sn.dir = dx > 0 ? 1 : -1; sn.moving = Math.abs(dx) > 1;
       sn.x += sn.dir * Math.min(Math.abs(dx), snailSpeed() * dt);
       if (Math.abs(best.x - sn.x) < 6) {
-        if (lv >= 4 && Math.random() < .15) { best.mult = (best.mult || 1) * 2; floatText(best.x, best.y - 34, '🍀 幸運 ×2', '#a8ffa8'); }
-        const near = lv >= 3 ? state.treasures.filter(t => t !== best && t.landed && Math.abs(t.x - best.x) < 90).slice(0, 8) : [];
+        if (lv >= 4 && Math.random() < (state.snailSkin === 'crown' ? .25 : .15)) { best.mult = (best.mult || 1) * 2; floatText(best.x, best.y - 34, '🍀 幸運 ×2', '#a8ffa8'); }
+        const near = lv >= 3 ? state.treasures.filter(t => t !== best && t.landed && Math.abs(t.x - best.x) < (state.snailSkin === 'jet' ? 130 : 90)).slice(0, 8) : [];
         collectTreasure(best); for (const t of near) collectTreasure(t);
+        if (state.snailSkin === 'mapper') { const m = M(); m.snailN = (m.snailN || 0) + 1 + near.length; if (m.snailN >= 150) { m.snailN -= 150; addPieces(1, '尋圖蝸牛', sn.x, FLOOR + 30); } } // 尋圖蝸牛：每撿 150 個寶物送 1 片碎片
       }
     } else sn.moving = false;
   }

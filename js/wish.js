@@ -24,7 +24,7 @@ function wishProg(id, k = 1) {
 function wishDone() {
   const w = state.wish; w.done = true; w.p = w.n;
   if (!w.opened) return; // 還沒打開瓶子，等打開時再發獎勵
-  grant(wishCoins(), wishStars(), `🍾 漂流瓶的心願完成了！`);
+  grant(wishCoins(), wishStars(), `🍾 漂流瓶的心願完成了！`); setTimeout(() => addPieces(2, '漂流瓶'), 2000);
   if (menuOpen && tab === 'daily') renderTab();
 }
 // 每秒檢查：換日、和「看狀態」類的心願
@@ -39,7 +39,7 @@ async function openBottle() {
   for (let i = 0; i < 10; i++) particles.push({ x: W / 2 + rand(-100, 100), y: H * .4 + rand(-30, 30), vy: -rand(20, 50), life: 1.4, icon: i % 2 ? '✨' : '💌' });
   const W0 = WISHES[w.id];
   await ask(`🍾 撈到一個漂流瓶！\n裡面有一張小紙條：\n\n「${W0.note}」\n\n今天的心願：${W0.icon} ${W0.name(w.n)}\n完成可以得到 💰${fmt(wishCoins())}　⭐${fmt(wishStars())}\n\n（進度可以在 🎁 每日禮物裡查看）`, '好！', null);
-  if (w.done) grant(wishCoins(), wishStars(), `🍾 漂流瓶的心願已經完成了！`);
+  if (w.done) { grant(wishCoins(), wishStars(), `🍾 漂流瓶的心願已經完成了！`); setTimeout(() => addPieces(2, '漂流瓶'), 2000); }
   if (menuOpen && tab === 'daily') renderTab();
 }
 

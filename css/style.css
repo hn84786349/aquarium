@@ -189,3 +189,29 @@ select{font:inherit;font-size:15px;background:var(--panel);color:var(--text);bor
 .sortRow{margin:2px 0 8px}.sortRow button{width:100%}
 button.foldBtn{min-width:48px;margin-left:auto;font-size:18px}
 .modeRow{display:flex;gap:8px;margin:0 0 10px}.modeRow button{flex:1}
+/* 藏寶圖 */
+#hud #mapPill{font-size:15px;padding:4px 10px;color:#ffe8a8}
+#hud #mapPill.full{background:var(--accent);color:#2a1d00;animation:pulseFull 1s ease-in-out infinite}
+@keyframes pulseFull{50%{transform:scale(1.08)}}
+.chestIcon{font-size:96px;text-align:center;line-height:1.1}
+.chestIcon.shake{animation:chestShake .3s ease-in-out infinite}
+@keyframes chestShake{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg) scale(1.1)}}
+#chestStage{text-align:center}
+#chestStage p{margin:6px 0}
+#chestStage .small,.small{font-size:14px;color:var(--muted)}
+.reveal{animation:revealPop .5s ease-out}
+@keyframes revealPop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.newTag{color:var(--accent);font-weight:800;margin-bottom:4px}
+.chestImg{max-width:200px;max-height:120px;display:block;margin:8px auto;object-fit:contain}
+.mapGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}
+.mapGrid span{text-align:center;font-size:22px;background:var(--panel);border-radius:8px;padding:4px;opacity:.45}
+.mapGrid span.on{opacity:1;background:#4a3a1a;box-shadow:inset 0 0 0 1px var(--accent)}
+.mapCol{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:6px}
+.mapItem{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:4px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+.mapItem img{width:100%;height:auto;max-height:56px;object-fit:contain}
+.mapItem small{display:block;font-size:12px;color:var(--muted)}
+.mapItem.unk img,.mapItem.unk .swatch{filter:brightness(0);opacity:.35}
+#pickList{max-height:55vh;overflow-y:auto;margin-bottom:10px}
+.pickRow{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin-bottom:6px;background:var(--panel2);border:2px solid transparent}
+.pickRow.on{border-color:var(--accent)}
+.modal h3{margin:0 0 8px}

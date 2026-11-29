@@ -70,7 +70,7 @@ function drawDynamicBg() {
       ctx.fillStyle = `rgba(255,${120 + (i % 4) * 30},40,${.5 + .4 * Math.sin(T * 3 + i)})`; circle(ctx, x, y, 1.5 + (i % 3)); ctx.fill();
     }
   }
-  if (bg.starPrice) drawStarBgDynamic(bg);
+  if (bg.starPrice || bg.map) drawStarBgDynamic(bg);
   // 海中微粒（海雪），深色背景會發光
   for (let i = 0; i < 46; i++) {
     const x = ((i * 157.3 + T * (4 + i % 5) * (i % 2 ? 1 : -1)) % W + W) % W, y = (i * 83.7 + T * (6 + i % 4)) % (FLOOR - 20) + 10;
@@ -265,7 +265,7 @@ function render() {
   if (!hideAll()) for (let i = 0; i < snailCount(); i++) {
     const sn = snails[i]; drawSnail(ctx, sn.x, FLOOR + 34, 11 + Math.min(3, state.snailLv) * 3, sn.dir, sn.moving);
   }
-  drawMeteors(); drawBottle(); drawPets();
+  drawMeteors(); drawMapDrops(); drawBottle(); drawPets();
   if (state.feederLv > 0 && !state.feederOff) emoji(ctx, '🤖', W - 30, 26, 26);
   if (!hideAll()) for (const f of coinFx) {
     if (f.t < 0) continue;

@@ -322,6 +322,8 @@ const BGS = [
   { id: 'dawn',         name: '晨曦聖海',   starPrice: 500000,  bonus: 0.85, top: '#fff0c0', bot: '#e8708a', sand: ['#fff4d8', '#f0c898'], ray: .2 },
   { id: 'nebulabloom',  name: '星雲花海',   starPrice: 1000000, bonus: 0.90, top: '#3a0e5e', bot: '#0a0420', sand: ['#7a4aa0', '#3a2260'], ray: .02 },
   { id: 'phoenixsky',   name: '鳳凰天宮',   starPrice: 2000000, bonus: 0.95, top: '#ffd890', bot: '#9a3a6a', sand: ['#fff0c8', '#e8b878'], ray: .18 },
+  { id: 'treasurecove', name: '黃金寶藏灣', map: true, bonus: 1.05, top: '#7af0e0', bot: '#0a5a7a', sand: ['#ffe8a0', '#e0b860'], ray: .18 },   // 藏寶圖寶箱專屬
+  { id: 'starpalace',   name: '星辰龍宮',   map: true, bonus: 1.10, top: '#2a1a6a', bot: '#08041a', sand: ['#c8a8ff', '#6a50b0'], ray: .05 },
   { id: 'eternaldream', name: '夢境永恆',   starPrice: 4000000, bonus: 1.00, top: '#ffeefa', bot: '#6a8aff', sand: ['#fff8fc', '#f0d8f4'], ray: .2 },
 ];
 const BG = Object.fromEntries(BGS.map(b => [b.id, b]));

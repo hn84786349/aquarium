@@ -22,8 +22,7 @@ function orderTick() {
   if (!state.order || state.order.date !== todayStr()) newOrder();
   const o = state.order; if (o.done || !orderDone(o)) return;
   o.done = true; const rw = orderReward(SP[o.sp]);
-  state.mapPieces = (state.mapPieces || 0) + 2; // 藏寶圖碎片（藏寶圖功能做好之後會用到）
-  grant(rw.coins, rw.stars, '🐢 海龜爺爺的訂單完成了，爺爺很開心！');
+  grant(rw.coins, rw.stars, '🐢 海龜爺爺的訂單完成了，爺爺很開心！'); setTimeout(() => addPieces(2, '海龜訂單'), 2000);
   if (menuOpen && tab === 'daily') renderTab();
 }
 function orderCardHtml() {

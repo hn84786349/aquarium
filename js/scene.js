@@ -624,7 +624,7 @@ const capCost = lv => lv < 8 ? Math.round(200 * Math.pow(3.2, lv) / 10) * 10 : n
 // 自動餵食器：Lv.1 每 12 秒一顆 → Lv.5 每 4 秒 → Lv.9 每 1 秒；Lv.5 以後每級價格 ×8
 const FEEDER_INT = [0, 12, 10, 8, 6, 4, 3, 2, 1.5, 1];
 const FEEDER_MAX = FEEDER_INT.length - 1, feederCost = lv => lv < 5 ? 500 * Math.pow(4, lv) : nice(128000 * Math.pow(8, lv - 4)), feederInterval = lv => FEEDER_INT[lv];
-const SNAIL_MAX = 5, snailCost = lv => 1500 * Math.pow(6, lv), snailSpeed = () => 100; // 速度不隨等級變，等級換成新的能力（pets.js）
+const SNAIL_MAX = 5, snailCost = lv => 1500 * Math.pow(6, lv), snailSpeed = () => state.snailSkin === 'jet' ? 160 : 100; // 速度不隨等級變，等級換成新的能力（pets.js）
 // Lv.4 起有兩隻蝸牛，一隻顧左半邊、一隻顧右半邊
 const snailCount = () => state.snailLv > 0 ? 1 : 0;
 // 新設備（各 3 級）：離線收集網、育嬰室、打氣機、繁殖燈

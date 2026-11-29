@@ -46,6 +46,9 @@ const SNAIL_SKINS = {
   sakura:  { name: '🌸 櫻花蝸牛', cost: 600,  body: ['#ffe4ea', '#f0bcc8', '#ffd0dc'], shell: ['#ff9ab8', '#f07aa0', '#ffb8cc', '#f890b0', '#ffd0dc', '#f07aa0', '#ffa8c4', '#f890b0'], line: '#ffffff' },
   crystal: { name: '💎 水晶蝸牛', cost: 1500, body: ['#e8f4ff', '#b8d4f0', '#d0e8ff'], shell: ['#a8e0ff', '#80c0f0', '#c8f0ff', '#90d0f8', '#e0f8ff', '#80c0f0', '#b8e8ff', '#90d0f8'], line: '#ffffff', glow: '#c8f0ff', twinkle: true },
   rainbow: { name: '🌈 彩虹蝸牛', cost: 3000, body: ['#fff4f8', '#e8d0e0', '#f8e4f0'], shell: 'rainbow', line: '#ffffff', twinkle: true },
+  crown:   { name: '👑 皇冠蝸牛', hidden: true, desc: '幸運黏液的機率提高到 25%', body: ['#fff0c8', '#e8c878', '#f4e0a0'], shell: ['#ffd24a', '#c86ae8', '#ffe070', '#b858d8', '#fff090', '#c86ae8', '#ffd850', '#b858d8'], line: '#fff8e0', glow: '#ffe890', crown: true, twinkle: true },
+  jet:     { name: '🚀 噴射蝸牛', hidden: true, desc: '跑得更快，一次可以收走更大範圍的寶物', body: ['#d8e8ff', '#a8c0f0', '#c0d4f8'], shell: ['#ff6a4a', '#d84a30', '#ff8a5a', '#e85a3a', '#ff9a6a', '#d84a30', '#ff7a50', '#e85a3a'], line: '#ffffff', glow: '#ffb090', jet: true },
+  mapper:  { name: '🗺️ 尋圖蝸牛', hidden: true, desc: '每撿 150 個寶物，就送你 1 片藏寶圖碎片', body: ['#f4e4c0', '#d8bc88', '#e8d0a0'], shell: ['#f0dca0', '#d8b870', '#f8e8b8', '#e0c480', '#fff0c8', '#d8b870', '#ecd490', '#e0c480'], line: '#8a5a20', mapmark: true },
   galaxy:  { name: '🌌 星空蝸牛', cost: 6000, body: ['#d8d0f0', '#a898d0', '#c0b4e8'], shell: ['#3a1a8a', '#28126a', '#5a2ab0', '#30187a', '#6a3ac8', '#28126a', '#4a22a0', '#30187a'], line: '#ffd8ff', glow: '#b890ff', stars: true },
 };
 const snailSkin = () => SNAIL_SKINS[state.snailSkin] || SNAIL_SKINS.normal;
@@ -70,7 +73,8 @@ function renderSnailSkins() {
   const skins = [];
   for (const id in SNAIL_SKINS) {
     const k = SNAIL_SKINS[id], own = id === 'normal' || (state.ownedSkins || []).includes(id), on = (state.snailSkin || 'normal') === id;
-    skins.push({ k: k.cost, html: `<div class="card ${on ? 'sel' : ''}"><img src="${snailPrev(id)}" alt="" style="width:66px;height:44px;object-fit:contain"><div class="info"><b>${k.name.split(' ')[1]}</b><small>${id === 'normal' ? '預設造型' : '只換外觀，撿寶速度不變'}</small></div>
+    if (k.hidden && !own) continue; // 藏寶圖寶箱的隱藏造型，還沒拿到就先不顯示
+    skins.push({ k: k.cost, html: `<div class="card ${on ? 'sel' : ''}"><img src="${snailPrev(id)}" alt="" style="width:66px;height:44px;object-fit:contain"><div class="info"><b>${k.name.split(' ')[1]}</b><small>${k.hidden ? `🗺️ 藏寶圖專屬・${k.desc}` : id === 'normal' ? '預設造型' : '只換外觀'}</small></div>
       ${on ? '<button class="on" disabled>使用中</button>' : own ? `<button data-act="useSkin" data-arg="${id}">使用</button>` : costBtn('buySkin', id, k.cost, '兌換', '', true)}</div>` });
   }
   return h + sortItems(skins);

@@ -117,6 +117,9 @@ function drawSnail(c, x, y, s, dir, moving) {
   c.stroke();
   if (K.stars) for (let i = 0; i < 5; i++) { c.fillStyle = `rgba(255,255,255,${.4 + .6 * Math.abs(Math.sin(T * 2 + i * 1.7))})`; circle(c, cx + Math.cos(i * 2.4) * R * .6, cy + Math.sin(i * 2.4) * R * .6, s * .07); c.fill(); }
   if (K.twinkle) twinkle(c, cx + R * .3, cy - R * .5, s * .35, 1, '#ffffff');
+  if (K.crown) { const y0 = cy - R * .98; polyFill(c, [[cx - s * .4, y0], [cx - s * .36, y0 - s * .38], [cx - s * .16, y0 - s * .18], [cx, y0 - s * .5], [cx + s * .16, y0 - s * .18], [cx + s * .36, y0 - s * .38], [cx + s * .4, y0]], '#ffd23a'); c.fillStyle = '#ff4a6a'; circle(c, cx, y0 - s * .22, s * .06); c.fill(); }
+  if (K.jet && moving) { const fl = .7 + .3 * Math.sin(T * 30); polyFill(c, [[-s * .9, -s * .02], [-s * (1.6 + .5 * fl), s * .2], [-s * .9, s * .42]], '#ff8a2a'); polyFill(c, [[-s * .9, s * .1], [-s * (1.25 + .3 * fl), s * .22], [-s * .9, s * .34]], '#fff0a0'); }
+  if (K.mapmark) { c.strokeStyle = '#d03a3a'; c.lineWidth = Math.max(1.5, s * .09); c.lineCap = 'round'; c.beginPath(); c.moveTo(cx + R * .15, cy - R * .35); c.lineTo(cx + R * .5, cy); c.moveTo(cx + R * .5, cy - R * .35); c.lineTo(cx + R * .15, cy); c.stroke(); c.strokeStyle = 'rgba(120,70,20,0.7)'; c.lineWidth = Math.max(1, s * .05); c.setLineDash([3, 3]); c.beginPath(); c.moveTo(cx - R * .6, cy + R * .4); c.quadraticCurveTo(cx - R * .1, cy + R * .1, cx + R * .15, cy - R * .1); c.stroke(); c.setLineDash([]); }
   c.restore();
 }
 function drawBeluga(c, s, w, e, f) { drawModel(c, s, w, e, f, MODELS.beluga); }
@@ -392,6 +395,7 @@ function drawFish(c, f, t, alpha = 1) {
   if (f.spinT > 0) { const q = 1 - f.spinT / .8; c.rotate(q * Math.PI * 2); c.scale(1 + Math.sin(q * Math.PI) * .15, 1 + Math.sin(q * Math.PI) * .15); } // 被摸的時候開心轉一圈
   if (f.hunger <= 0) c.globalAlpha = alpha * .75;
   if (f.shiny) shinyDraw(c, sp, s, w, f); else sp.draw(c, s, w, f.growth < .35 ? 1.35 : 1, f);
+  if (f.hat) drawHat(c, f.hat, sp, s); // 藏寶圖的小帽子
   c.restore(); c.globalAlpha = 1;
   if (alpha < 1) return;
   if (sp.star) { if (f.id === selFishId) { c.strokeStyle = '#ffc940'; c.setLineDash([5, 4]); c.lineWidth = 2; ell(c, f.x, f.y, s * 1.8 + 6, s + 10); c.stroke(); c.setLineDash([]); } return; }
