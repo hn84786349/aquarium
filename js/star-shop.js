@@ -51,20 +51,23 @@ const snailSkin = () => SNAIL_SKINS[state.snailSkin] || SNAIL_SKINS.normal;
 
 // ====== 星星小舖頁面 ======
 function renderStarShop() {
-  let h = `<p class="hint">用星星兌換各種好東西！放生魚、完成任務、戳泡泡都能拿到星星。</p>`;
+  let h = `<p class="hint">用星星兌換各種好東西！放生魚、完成任務、戳泡泡都能拿到星星。</p>` + sortRow();
   h += `<h4>🧪 限時加成藥水</h4><p class="hint">每瓶效果 30 分鐘，重複兌換會延長時間（最多 3 小時）。離開遊戲時藥水一樣會倒數，但離線收益不算藥水的效果。價格會跟著你的進度調整。</p>`;
+  const pots = [];
   for (const id in POTIONS) {
     const p = POTIONS[id], left = potionLeft(id);
-    h += `<div class="card"><div class="ico">${p.icon}</div><div class="info"><b>${p.name}</b><small>${p.desc}・30 分鐘</small>${left ? `<small style="color:var(--good)">生效中，還剩 ${mmss(left)}</small>` : ''}</div>
-      ${left > POTION_MAX - POTION_TIME ? '<button disabled>已達上限</button>' : costBtn('buyPotion', id, potionPrice(id), left ? '延長' : '兌換', '', true)}</div>`;
+    pots.push({ k: potionPrice(id), html: `<div class="card"><div class="ico">${p.icon}</div><div class="info"><b>${p.name}</b><small>${p.desc}・30 分鐘</small>${left ? `<small style="color:var(--good)">生效中，還剩 ${mmss(left)}</small>` : ''}</div>
+      ${left > POTION_MAX - POTION_TIME ? '<button disabled>已達上限</button>' : costBtn('buyPotion', id, potionPrice(id), left ? '延長' : '兌換', '', true)}</div>` });
   }
+  h += sortItems(pots);
   h += `<h4>🐌 蝸牛造型</h4>${state.snailLv ? '' : '<p class="hint">先在「設備・造景」買撿寶蝸牛，才看得到造型喔。</p>'}`;
+  const skins = [];
   for (const id in SNAIL_SKINS) {
     const k = SNAIL_SKINS[id], own = id === 'normal' || (state.ownedSkins || []).includes(id), on = (state.snailSkin || 'normal') === id;
-    h += `<div class="card ${on ? 'sel' : ''}"><img src="${snailPrev(id)}" alt="" style="width:66px;height:44px;object-fit:contain"><div class="info"><b>${k.name.split(' ')[1]}</b><small>${id === 'normal' ? '預設造型' : '只換外觀，撿寶速度不變'}</small></div>
-      ${on ? '<button class="on" disabled>使用中</button>' : own ? `<button data-act="useSkin" data-arg="${id}">使用</button>` : costBtn('buySkin', id, k.cost, '兌換', '', true)}</div>`;
+    skins.push({ k: k.cost, html: `<div class="card ${on ? 'sel' : ''}"><img src="${snailPrev(id)}" alt="" style="width:66px;height:44px;object-fit:contain"><div class="info"><b>${k.name.split(' ')[1]}</b><small>${id === 'normal' ? '預設造型' : '只換外觀，撿寶速度不變'}</small></div>
+      ${on ? '<button class="on" disabled>使用中</button>' : own ? `<button data-act="useSkin" data-arg="${id}">使用</button>` : costBtn('buySkin', id, k.cost, '兌換', '', true)}</div>` });
   }
-  return h;
+  return h + sortItems(skins);
 }
 // 蝸牛造型的小預覽圖
 const SNAIL_PREV = {};

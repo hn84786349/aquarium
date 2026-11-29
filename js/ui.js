@@ -74,6 +74,10 @@ function coinNote(pool, every, mult) {
   return `💰 每 ${every} 秒產出約 ${fmt(per)} 金幣（每分鐘約 ${fmt(per * 60 / every)}）`;
 }
 const fmtTime = sec => sec < 60 ? `${sec} 秒` : sec < 3600 ? (sec % 60 ? `${Math.floor(sec / 60)} 分 ${sec % 60} 秒` : `${sec / 60} 分鐘`) : `${Math.floor(sec / 3600)} 小時${Math.round(sec % 3600 / 60) ? ` ${Math.round(sec % 3600 / 60)} 分` : ''}`;
+// 魚頁、夢幻魚頁的排序：價值由低到高（預設）或由高到低，選擇會記起來
+// 依價格排序一組卡片：k 是價格（null＝已經買滿，永遠排最後）
+const sortItems = items => { const a = items.filter(x => x.k != null).sort((x, y) => x.k - y.k); if (state.sortDesc) a.reverse(); return a.concat(items.filter(x => x.k == null)).map(x => x.html).join(''); };
+const sortRow = () => `<div class="sortRow"><button class="ghost" data-act="toggleSort">↕ 排序：${state.sortDesc ? '價值 高 → 低' : '價值 低 → 高'}（點一下切換）</button></div>`;
 function renderTab() {
   let h = '';
   if (tab === 'shop') {
@@ -84,48 +88,53 @@ function renderTab() {
       ${full ? '<small style="color:var(--bad)">已滿，可到「設備・造景」擴充水族箱，或賣掉、放生一些魚</small>' : n >= cap * .8 ? '<small style="color:var(--accent)">快滿了</small>' : ''}</div>
       <div class="bar"><i style="width:${Math.min(100, n / cap * 100)}%;background:${capCol}"></i></div></div>`;
     // 只顯示到「買過最高級的魚再往後 3 種」，更後面的先保密，買到了才會出現
-    const lim = shopLimit(), hidden = SPECIES.length - 1 - lim;
+    const lim = shopLimit(), hidden = SPECIES.length - 1 - lim, cards = [];
+    h += sortRow();
     for (const sp of SPECIES) {
       if (sp.tier > lim) break;
-      h += `<div class="card ${shopFocus === sp.id ? 'focus' : ''}" id="shop-${sp.id}"><img src="${PREV[sp.id]}" alt=""><div class="info"><b>${sp.name}</b><small>${sp.desc}</small>
+      cards.push(`<div class="card ${shopFocus === sp.id ? 'focus' : ''}" id="shop-${sp.id}"><img src="${PREV[sp.id]}" alt=""><div class="info"><b>${sp.name}</b><small>${sp.desc}</small>
         <small class="own">持有：<b>${state.fish.filter(f => f.sp === sp.id).length}</b> 隻　<span class="relstar">成魚放生 ⭐${sp.stars}</span></small>
         <small>產出：${sp.pool.map(([t]) => TREASURE[t].icon).join(' ')}　長大約 ${fmtTime(sp.growTime)}</small><small>${coinNote(sp.pool, sp.dropEvery, sp.mult)}</small></div>
         <div class="buyCol">${costBtn('buyFish', sp.id, sp.price, '購買', 'data-space="1"')}
         <button data-act="buyFish10" data-arg="${sp.id}" data-cost="${sp.price}" data-space="1">購買 10 隻</button>
-        <button data-act="buyFishMax" data-arg="${sp.id}" data-cost="${sp.price}" data-space="1">購買到滿</button></div></div>`;
+        <button data-act="buyFishMax" data-arg="${sp.id}" data-cost="${sp.price}" data-space="1">購買到滿</button></div></div>`);
     }
-    if (hidden > 0) h += `<div class="card"><div class="ico">🔒</div><div class="info"><b>還有 ${hidden} 種更稀有的魚</b><small>買到更高級的魚，就會出現新的魚種（越後面越華麗夢幻）</small></div></div>`;
+    if (hidden > 0) cards.push(`<div class="card"><div class="ico">🔒</div><div class="info"><b>還有 ${hidden} 種更稀有的魚</b><small>買到更高級的魚，就會出現新的魚種（越後面越華麗夢幻）</small></div></div>`);
+    h += (state.sortDesc ? cards.reverse() : cards).join('');
   } else if (tab === 'decor') {
     const r = B.raw;
-    h += `<h3>🔧 設備</h3>`;
-    h += `<div class="card"><div class="ico">🫙</div><div class="info"><b>擴充水族箱</b><small>容量 ${capacity()} 隻${state.capLv < CAP_MAX_LV ? ` → ${capacity() + CAP_STEP} 隻` : '（已達上限）'}</small></div>
-      ${state.capLv < CAP_MAX_LV ? costBtn('buyCap', '', capCost(state.capLv), '擴充') : '<button disabled>MAX</button>'}</div>`;
-    h += `<div class="card"><div class="ico">🤖</div><div class="info"><b>自動餵食器 Lv.${state.feederLv}</b><small>${state.feederLv ? `有魚肚子餓時，每 ${feederInterval(state.feederLv)} 秒自動投放目前選擇的飼料` : '有魚肚子餓時自動投放飼料（會扣飼料錢）'}</small>${state.feederLv < FEEDER_MAX ? `<small>下一級：每 ${feederInterval(state.feederLv + 1)} 秒一顆</small>` : ''}</div>
+    h += `<h3>🔧 設備</h3>` + sortRow(); const eq = [];
+    eq.push({ k: state.capLv < CAP_MAX_LV ? capCost(state.capLv) : null, html: `<div class="card"><div class="ico">🫙</div><div class="info"><b>擴充水族箱</b><small>容量 ${capacity()} 隻${state.capLv < CAP_MAX_LV ? ` → ${capacity() + CAP_STEP} 隻` : '（已達上限）'}</small></div>
+      ${state.capLv < CAP_MAX_LV ? costBtn('buyCap', '', capCost(state.capLv), '擴充') : '<button disabled>MAX</button>'}</div>` });
+    eq.push({ k: state.feederLv < FEEDER_MAX ? feederCost(state.feederLv) : null, html: `<div class="card"><div class="ico">🤖</div><div class="info"><b>自動餵食器 Lv.${state.feederLv}</b><small>${state.feederLv ? `有魚肚子餓時，每 ${feederInterval(state.feederLv)} 秒自動投放目前選擇的飼料` : '有魚肚子餓時自動投放飼料（會扣飼料錢）'}</small>${state.feederLv < FEEDER_MAX ? `<small>下一級：每 ${feederInterval(state.feederLv + 1)} 秒一顆</small>` : ''}</div>
       <div class="buyCol">${state.feederLv ? `<button class="${state.feederOff ? 'ghost' : 'on'}" data-act="toggleFeeder">${state.feederOff ? '⏸️ 已關閉' : '▶️ 開啟中'}</button>` : ''}
-      ${state.feederLv < FEEDER_MAX ? costBtn('buyFeeder', '', feederCost(state.feederLv), state.feederLv ? '升級' : '購買') : '<button disabled>MAX</button>'}</div></div>`;
-    h += `<div class="card"><div class="ico">🐌</div><div class="info"><b>撿寶蝸牛 Lv.${state.snailLv}</b><small>${state.snailLv ? `自動去撿沉在沙上的寶物（速度 ${snailSpeed(state.snailLv)}${snailCount() > 1 ? '，兩隻分左右邊' : ''}）` : '幫你自動撿沙地上的寶物'}</small>${state.snailLv > 0 && state.snailLv < 4 ? '<small>Lv.4 起會多一隻蝸牛</small>' : ''}</div>
-      ${state.snailLv < SNAIL_MAX ? costBtn('buySnail', '', snailCost(state.snailLv), state.snailLv ? '升級' : '購買') : '<button disabled>MAX</button>'}</div>`;
+      ${state.feederLv < FEEDER_MAX ? costBtn('buyFeeder', '', feederCost(state.feederLv), state.feederLv ? '升級' : '購買') : '<button disabled>MAX</button>'}</div></div>` });
+    eq.push({ k: state.snailLv < SNAIL_MAX ? snailCost(state.snailLv) : null, html: `<div class="card"><div class="ico">🐌</div><div class="info"><b>撿寶蝸牛 Lv.${state.snailLv}</b><small>${state.snailLv ? `自動去撿沉在沙上的寶物（速度 ${snailSpeed(state.snailLv)}${snailCount() > 1 ? '，兩隻分左右邊' : ''}）` : '幫你自動撿沙地上的寶物'}</small>${state.snailLv > 0 && state.snailLv < 4 ? '<small>Lv.4 起會多一隻蝸牛</small>' : ''}</div>
+      ${state.snailLv < SNAIL_MAX ? costBtn('buySnail', '', snailCost(state.snailLv), state.snailLv ? '升級' : '購買') : '<button disabled>MAX</button>'}</div>` });
     for (const k in EQUIP) {
       const e = EQUIP[k], lv = state[k + 'Lv'] || 0;
-      h += `<div class="card"><div class="ico">${e.icon}</div><div class="info"><b>${e.name} Lv.${lv}</b><small>${e.desc(lv)}</small>${lv < 3 ? `<small>下一級：${e.desc(lv + 1)}</small>` : ''}</div>
-        ${lv < 3 ? costBtn('buyEquip', k, e.costs[lv], lv ? '升級' : '購買') : '<button disabled>MAX</button>'}</div>`;
+      eq.push({ k: lv < 3 ? e.costs[lv] : null, html: `<div class="card"><div class="ico">${e.icon}</div><div class="info"><b>${e.name} Lv.${lv}</b><small>${e.desc(lv)}</small>${lv < 3 ? `<small>下一級：${e.desc(lv + 1)}</small>` : ''}</div>
+        ${lv < 3 ? costBtn('buyEquip', k, e.costs[lv], lv ? '升級' : '購買') : '<button disabled>MAX</button>'}</div>` });
     }
+    h += sortItems(eq);
     h += `<h3 style="margin-top:18px">🪸 功能造景</h3><div class="bonus">目前加成：寶物價值 <b>+${Math.round(r.value * 100)}%</b>　產寶速度 <b>+${Math.round(r.drop * 100)}%</b><br>
       成長速度 <b>+${Math.round(r.growth * 100)}%</b>　繁殖速度 <b>+${Math.round(r.breed * 100)}%</b>　飽食度消耗 <b>-${Math.round((1 - B.hunger) * 100)}%</b>　離線收益 <b>+${Math.round(r.offline * 100)}%</b></div>
       <p class="hint">每個造景都有固定的位置，會跟背景融為一體。升級會讓功能變強；外觀可以選自己喜歡的等級，功能一樣算最高等級。</p>`;
-    for (const p of SCENE) h += sceneCard(p);
+    h += sortItems(SCENE.map(p => ({ k: (p.star ? 1e15 : 0) + scenePrice(p, 1), html: sceneCard(p) }))); // 金幣的造景在前，星星的在後
   } else if (tab === 'starshop') {
     h += renderStarShop();
   } else if (tab === 'bg') {
     const best = bgBest();
     h += `<div class="bonus">目前背景加成：寶物價值 <b>+${Math.round(best.bonus * 100)}%</b>（來自「${best.name}」）</div>
       <p class="hint">買過的背景，加成一律取最高的那一個；想看哪個背景都可以隨時切換，不會影響加成。更漂亮的背景加成更高喔！</p>`;
+    h += sortRow(); const bgs = [];
     for (const bg of BGS) {
       const own = state.ownedBg.includes(bg.id), on = state.bg === bg.id;
-      h += `<div class="card ${on ? 'sel' : ''}"><div class="swatch" style="background:linear-gradient(${bg.top},${bg.bot} 75%,${bg.sand[0]} 76%)"></div>
+      bgs.push({ k: bg.bonus, html: `<div class="card ${on ? 'sel' : ''}"><div class="swatch" style="background:linear-gradient(${bg.top},${bg.bot} 75%,${bg.sand[0]} 76%)"></div>
         <div class="info"><b>${bg.name}</b><small>寶物價值 +${Math.round(bg.bonus * 100)}%${own && bg !== best && bg.bonus < best.bonus ? '・已擁有，只換外觀' : ''}</small></div>
-        ${on ? '<button class="on" disabled>顯示中</button>' : own ? `<button data-act="useBg" data-arg="${bg.id}">換成這個</button>` : bg.starPrice ? costBtn('buyBg', bg.id, bg.starPrice, '兌換', '', true) : costBtn('buyBg', bg.id, bg.price, '購買')}</div>`;
+        ${on ? '<button class="on" disabled>顯示中</button>' : own ? `<button data-act="useBg" data-arg="${bg.id}">換成這個</button>` : bg.starPrice ? costBtn('buyBg', bg.id, bg.starPrice, '兌換', '', true) : costBtn('buyBg', bg.id, bg.price, '購買')}</div>` });
     }
+    h += sortItems(bgs); // 背景依寶物價值加成排序
   } else if (tab === 'mine') {
     h += `<h3>🐠 我的魚（${state.fish.length}/${capacity()}）</h3><p class="hint">累計賺得 💰${fmt(state.earned)}</p>
       <div class="bonus">💞 <b>繁殖規則</b>：同一種魚有兩隻以上吃飽（飽食度 40% 以上）的成魚，就會開始繁殖倒數；倒數時間跟有幾對無關。<br>
@@ -172,21 +181,23 @@ function renderTab() {
   else if (tab === 'star') {
     h += `<div class="bonus">把魚「放生」回大海就能獲得星星，越高階越多（每種魚放生的星星數，在「魚」頁的卡片上看得到）。<br>累計獲得 ⭐${fmt(state.starEarned)}</div>`;
     h += `<h4>🌟 夢幻魚（展示中 ${state.starShown.length}/${MAX_SHOWN}）　目前 ⭐${fmt(state.stars)}</h4><p class="hint">每種只能兌換一隻，不用餵食、不佔水族箱空間，產出的寶物更值錢。水族箱最多同時放 ${MAX_SHOWN} 隻，可以自由選擇要放哪幾隻。</p>`;
-    let locked = 0;
+    let locked = 0; const cards = [];
+    h += sortRow();
     for (const [i, sp] of STARFISH.entries()) {
       const own = state.starOwned.includes(sp.id), shown = state.starShown.includes(sp.id);
       // 依序解鎖：要先兌換前一隻；第一隻還沒解鎖的顯示出來，後面的先藏起來
       if (!own && !starUnlocked(i)) {
-        if (!locked++) h += `<div class="card locked"><img src="${PREV[sp.id]}" alt="" style="filter:brightness(0) opacity(.45)"><div class="info"><b>🔒 ${sp.name}</b><small>先兌換「${STARFISH[i - 1].name}」才能解鎖</small></div><button disabled>⭐${fmt(sp.cost)}</button></div>`;
+        if (!locked++) cards.push(`<div class="card locked"><img src="${PREV[sp.id]}" alt="" style="filter:brightness(0) opacity(.45)"><div class="info"><b>🔒 ${sp.name}</b><small>先兌換「${STARFISH[i - 1].name}」才能解鎖</small></div><button disabled>⭐${fmt(sp.cost)}</button></div>`);
         continue;
       }
-      h += `<div class="card ${shown ? 'sel' : ''}"><img src="${PREV[sp.id]}" alt=""><div class="info"><b>${sp.name}</b><small>${sp.desc}</small>
+      cards.push(`<div class="card ${shown ? 'sel' : ''}"><img src="${PREV[sp.id]}" alt=""><div class="info"><b>${sp.name}</b><small>${sp.desc}</small>
         <small>產出：${sp.pool.map(([t]) => TREASURE[t].icon).join(' ')}　寶物價值 ×${sp.valueMult}</small><small>${coinNote(sp.pool, sp.dropEvery, sp.mult)}</small></div>
         ${!own ? costBtn('buyStarFish', sp.id, sp.cost, '兌換', '', true)
           : shown ? `<button class="on" data-act="toggleShow" data-arg="${sp.id}">收回</button>`
-          : `<button data-act="toggleShow" data-arg="${sp.id}" ${state.starShown.length >= MAX_SHOWN ? `disabled title="最多放 ${MAX_SHOWN} 隻"` : ''}>放入</button>`}</div>`;
+          : `<button data-act="toggleShow" data-arg="${sp.id}" ${state.starShown.length >= MAX_SHOWN ? `disabled title="最多放 ${MAX_SHOWN} 隻"` : ''}>放入</button>`}</div>`);
     }
-    if (locked > 1) h += `<p class="hint">🔒 還有 ${locked - 1} 種更夢幻的生物等待解鎖…</p>`;
+    if (locked > 1) cards.push(`<p class="hint">🔒 還有 ${locked - 1} 種更夢幻的生物等待解鎖…</p>`);
+    h += (state.sortDesc ? cards.reverse() : cards).join('');
     h += `<p class="hint">✨ 用星星兌換的限定背景（星河幻境、夢境永恆等 ${BGS.filter(b => b.starPrice).length} 種）在「背景」頁，限定造景（${SCENE.filter(p => p.star).map(p => p.name).join('、')}）在「設備・造景」頁。</p>`;
   }
   tabEl.innerHTML = h;
@@ -239,6 +250,7 @@ const ACTIONS = {
     const e = EQUIP[k], key = k + 'Lv', lv = state[key] || 0;
     if (lv < 3 && pay(e.costs[lv])) { state[key] = lv + 1; calcBonus(); toast(`${e.icon} ${e.name} Lv.${lv + 1}`); }
   },
+  toggleSort() { state.sortDesc = !state.sortDesc; tabEl.scrollTop = 0; },
   buyBg(id) { const bg = BG[id]; if (pay(bg.starPrice || bg.price, !!bg.starPrice)) { state.ownedBg.push(id); ACTIONS.useBg(id); } },
   useBg(id) { state.bg = id; buildBg(); calcBonus(); toast(`背景換成「${BG[id].name}」`); },
   upScene(id) {
