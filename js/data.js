@@ -26,7 +26,7 @@ const avgTreasure = pool => pool.reduce((a, [t, w]) => a + TREASURE[t].value * w
 
 // 用 MODELS 裡的設定畫魚
 function mdl(id) { return (c, s, w, e, f) => drawModel(c, s, w, e, f, MODELS[id]); }
-// 130 種魚（包含海龜、海豚、鯨魚等海洋生物），越後面越華麗夢幻；第 41 種起是體型小巧的夢幻魚，第 51 種起游過去會留下淡淡的痕跡（trail）；價格、產值、成長、繁殖等數值由 tierStats 自動計算
+// 150 種魚（包含海龜、海豚、鯨魚等海洋生物），越後面越華麗夢幻；第 41 種起是體型小巧的夢幻魚，第 51 種起游過去會留下淡淡的痕跡（trail）；價格、產值、成長、繁殖等數值由 tierStats 自動計算
 const SPECIES = [
   { id: 'guppy',      name: '孔雀魚',       size: 20, desc: '入門好養，繁殖快速', draw: drawGuppy },
   { id: 'neon',       name: '霓虹燈魚',     size: 18, desc: '身上的藍光閃閃發亮', draw: drawNeon },
@@ -161,6 +161,27 @@ const SPECIES = [
   { id: 'phoenixcrown', name: '鳳冠仙魚', size: 26, trail: '#ffc070', desc: '金紅色的身體、戴著鳳冠、拖著鳳尾彩帶', draw: mdl('phoenixcrown') },
   { id: 'snowqueen', name: '雪國女王魚', size: 26, trail: '#e0f0ff', desc: '冰晶長鰭、戴著冰冠的雪國女王', draw: mdl('snowqueen') },
   { id: 'dreamprincess', name: '夢境公主魚', size: 26, trail: '#ffe0f4', desc: '戴著金冠、背著小翅膀、拖著三色彩帶的夢境公主', draw: mdl('dreamprincess') },
+  // 第 131～150 種：補在魚比較少的系列（冰雪精靈、彩虹夢境、小型魚、鬥魚、錦鯉…），外觀在 fish-models-6.js
+  { id: 'frosttetra', name: '霜燈魚', size: 20, trail: '#d8ecff', desc: '冰藍色的燈帶，游過去落下小雪花', draw: mdl('frosttetra') },
+  { id: 'lemonguppy', name: '檸檬孔雀魚', size: 20, trail: '#fff4a8', desc: '檸檬黃的小孔雀魚，閃著細碎的光', draw: mdl('lemonguppy') },
+  { id: 'lavenderbetta', name: '薰衣草鬥魚', size: 24, trail: '#d0b8ff', desc: '淡紫色的長裙尾，身邊繞著花瓣', draw: mdl('lavenderbetta') },
+  { id: 'amberkoi', name: '琥珀錦鯉', size: 25, trail: '#ffd890', desc: '像琥珀一樣透亮的橘金色錦鯉', draw: mdl('amberkoi') },
+  { id: 'cloudangel', name: '雲海神仙魚', size: 25, trail: '#eef4ff', desc: '雲朵般的白色神仙魚，背著小翅膀', draw: mdl('cloudangel') },
+  { id: 'tulipfin', name: '鬱金香仙魚', size: 23, trail: '#ffb8c8', desc: '粉紅色的花瓣鰭，邊游邊冒愛心', draw: mdl('tulipfin') },
+  { id: 'iceprincess', name: '冰霜公主魚', size: 25, trail: '#d0e8ff', desc: '戴著冰冠的高身公主，身邊飄著雪花', draw: mdl('iceprincess') },
+  { id: 'cloudbunny', name: '雲朵兔魚', size: 22, trail: '#eaf4ff', desc: '圓滾滾像一朵小白雲，有小翅膀和愛心', draw: mdl('cloudbunny') },
+  { id: 'minttetra', name: '薄荷燈魚', size: 20, trail: '#b8fff0', desc: '薄荷綠的小燈魚，邊游邊吐泡泡', draw: mdl('minttetra') },
+  { id: 'emeraldbetta', name: '翡翠鬥魚', size: 24, trail: '#6af0c0', desc: '翡翠綠的鬥魚，長裙尾閃著金光', draw: mdl('emeraldbetta') },
+  { id: 'plumkoi', name: '梅花錦鯉', size: 25, trail: '#ffd8e8', desc: '白底紅梅花紋，身邊飄著花瓣', draw: mdl('plumkoi') },
+  { id: 'eclipsefin', name: '日蝕仙魚', size: 24, trail: '#ffc880', desc: '深色身體戴著一圈金色日冕', draw: mdl('eclipsefin') },
+  { id: 'rubyfin', name: '紅寶石仙魚', size: 25, trail: '#ff7a90', desc: '像紅寶石一樣通透閃亮的高身仙魚', draw: mdl('rubyfin') },
+  { id: 'maplefin', name: '楓葉仙魚', size: 23, trail: '#ffb060', desc: '楓葉紅橘色的長鰭，落葉跟著飄', draw: mdl('maplefin') },
+  { id: 'auroraflake', name: '極光雪魚', size: 24, trail: '#a0ffe8', desc: '極光色的長鰭，身邊飄著雪花', draw: mdl('auroraflake') },
+  { id: 'macaron', name: '馬卡龍魚', size: 22, trail: '#fff0f4', desc: '粉彩條紋像馬卡龍，邊游邊冒愛心', draw: mdl('macaron') },
+  { id: 'stardustfin', name: '星塵仙魚', size: 24, trail: '#a8b0ff', desc: '深藍長鰭灑滿星塵，拖著兩條光帶', draw: mdl('stardustfin') },
+  { id: 'emeraldfin', name: '祖母綠仙魚', size: 25, trail: '#6ae0b0', desc: '祖母綠寶石般的高身仙魚，繞著一顆光珠', draw: mdl('emeraldfin') },
+  { id: 'goldangel', name: '金輝神仙魚', size: 26, trail: '#ffe080', desc: '金光閃閃的神仙魚，戴著小金冠', draw: mdl('goldangel') },
+  { id: 'lollipop', name: '棒棒糖魚', size: 22, trail: '#ffd8f0', desc: '粉紫水藍漸層像棒棒糖，吐著彩色泡泡', draw: mdl('lollipop') },
 ];
 // 依「平均每次想產出的價值」組出寶物組合：主要兩種相鄰的寶物，再加 6% 機率的更高級寶物
 function makePool(avg) {
@@ -195,7 +216,7 @@ function tierStats(k) {
 SPECIES.forEach((s, k) => Object.assign(s, tierStats(k), { tier: k }));
 const SP = Object.fromEntries(SPECIES.map(s => [s.id, s]));
 
-// 星願夢幻生物（46 種）：用星星兌換，每種只能有一隻，要依序兌換（不能跳著買），水族箱最多展示 5 隻
+// 星願夢幻生物（53 種）：用星星兌換，每種只能有一隻，要依序兌換（不能跳著買），水族箱最多展示 5 隻
 // income：目標每秒產值（基本值，不含造景與背景加成）；寶物價值倍率 valueMult 另外乘上
 const STARFISH = [
   { id: 'phoenix', name: '火鳳凰魚', cost: 30,   size: 26, speed: 65, dropEvery: 11, valueMult: 1.3,  income: 30,     desc: '尾巴像火焰一樣燃燒', draw: drawPhoenix },
@@ -250,6 +271,14 @@ const STARFISH = [
   { id: 'angelmanta', name: '天使魟', cost: 5300000000, size: 44, speed: 42, dropEvery: 29, valueMult: 8.0, income: 6700000000000000000000000, trail: '#fff8e8', desc: '雪白的翅膀拖著白紗，頭上一圈金色光環', draw: drawAngelManta },
   { id: 'sunphoenix', name: '日輪鳳凰', cost: 9000000000, size: 32, speed: 52, dropEvery: 30, valueMult: 8.3, income: 28000000000000000000000000, trail: '#fff0a0', desc: '金白色的鳳凰，背後一圈太陽光芒', draw: drawSunPhoenix },
   { id: 'cosmosdragon', name: '星宇神龍', cost: 15000000000, size: 34, speed: 56, dropEvery: 30, valueMult: 8.6, income: 110000000000000000000000000, trail: '#a890ff', desc: '夜空色的龍，鱗片閃著星光，身邊繞著三顆星珠', draw: drawCosmosDragon },
+  // 第 47～53 隻：配合第 131～150 種魚的進度，星星需求每階約 ×1.65（外觀在 dream-fish-6.js）
+  { id: 'goldjelly', name: '金絲水母', cost: 25000000000, size: 40, speed: 26, dropEvery: 31, valueMult: 8.9, income: 4.2e26, trail: '#ffe890', desc: '金白色的傘蓋垂下金絲，飄著金粉', draw: drawGoldJelly },
+  { id: 'amethystdragon', name: '紫晶神龍', cost: 41000000000, size: 33, speed: 54, dropEvery: 31, valueMult: 9.2, income: 1.6e27, trail: '#d0b0ff', desc: '紫水晶般的龍，捧著紫色龍珠', draw: drawAmethystDragon },
+  { id: 'moonunicorn', name: '月光獨角獸', cost: 68000000000, size: 34, speed: 40, dropEvery: 32, valueMult: 9.5, income: 6.2e27, trail: '#d8e4ff', desc: '銀藍色身體、月光翅膀和銀色獨角', draw: drawMoonUnicorn },
+  { id: 'auroramanta', name: '極光魟', cost: 112000000000, size: 44, speed: 42, dropEvery: 32, valueMult: 9.8, income: 2.4e28, trail: '#80ffd8', desc: '翼尖拖著綠藍紫的極光彩帶', draw: drawAuroraManta },
+  { id: 'lotusphoenix', name: '紅蓮鳳凰', cost: 185000000000, size: 32, speed: 52, dropEvery: 33, valueMult: 10.1, income: 9.2e28, trail: '#ff8a9a', desc: '緋紅色的鳳凰，尾羽尾端像盛開的紅蓮', draw: drawLotusPhoenix },
+  { id: 'duskwhale', name: '晚霞鯨', cost: 305000000000, size: 42, speed: 32, dropEvery: 33, valueMult: 10.4, income: 3.5e29, trail: '#ffb080', desc: '橘紅到紫色漸層，像一整片晚霞游過去', draw: drawDuskWhale },
+  { id: 'dreamwhale', name: '夢境神鯨', cost: 505000000000, size: 44, speed: 30, dropEvery: 34, valueMult: 10.7, income: 1.4e30, trail: '#ffd8f4', desc: '虹彩色的神鯨，滿身星點，拖著彩虹緞帶', draw: drawDreamWhale },
 ];
 STARFISH.forEach(s => { s.pool = makePool(s.income * s.dropEvery / s.valueMult); s.mult = s.income * s.dropEvery / avgTreasure(s.pool); s.star = true; });
 const SSP = Object.fromEntries(STARFISH.map(s => [s.id, s]));
