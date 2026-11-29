@@ -263,9 +263,9 @@ function render() {
   }
   if (!POP.on) drawVisitor();
   if (!POP.on) for (let i = 0; i < snailCount(); i++) {
-    const sn = snails[i]; drawSnail(ctx, sn.x, FLOOR + 34 + i * 6, 11 + Math.min(3, state.snailLv) * 3, sn.dir, sn.moving);
+    const sn = snails[i]; drawSnail(ctx, sn.x, FLOOR + 34, 11 + Math.min(3, state.snailLv) * 3, sn.dir, sn.moving);
   }
-  drawMeteors(); drawBottle();
+  drawMeteors(); drawBottle(); drawPets();
   if (state.feederLv > 0 && !state.feederOff) emoji(ctx, '🤖', W - 30, 26, 26);
   if (!POP.on) for (const f of coinFx) {
     if (f.t < 0) continue;

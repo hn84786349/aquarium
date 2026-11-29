@@ -106,9 +106,8 @@ function renderTab() {
     if (hidden > 0) cards.push(`<div class="card"><div class="ico">🔒</div><div class="info"><b>還有 ${hidden} 種更稀有的魚</b><small>買到更高級的魚，就會出現新的魚種（越後面越華麗夢幻）</small></div></div>`);
     h += (state.sortDesc ? cards.reverse() : cards).join('');
   } else if (tab === 'pets') {
-    h += `<h3>🐾 寵物夥伴</h3><p class="hint">寵物會陪著你，一起照顧水族箱。</p>`;
-    h += snailCardHtml();
-    h += renderSnailSkins();
+    h += `<h3>🐾 寵物夥伴</h3><p class="hint">寵物會陪著你一起照顧水族箱。牠們住在水族箱的最前面，餵食時也直接點得到。</p>`;
+    h += renderPets();
   } else if (tab === 'decor') {
     const r = B.raw;
     h += `<h3>🔧 設備</h3>` + sortRow(); const eq = [];
@@ -214,9 +213,6 @@ function renderTab() {
   tabEl.innerHTML = h;
   refreshAfford();
 }
-// 撿寶蝸牛的卡片（在「寵物」頁）
-const snailCardHtml = () => `<div class="card"><div class="ico">🐌</div><div class="info"><b>撿寶蝸牛 Lv.${state.snailLv}</b><small>${state.snailLv ? `自動去撿沉在沙上的寶物（速度 ${snailSpeed(state.snailLv)}${snailCount() > 1 ? '，兩隻分左右邊' : ''}）` : '幫你自動撿沙地上的寶物'}</small>${state.snailLv > 0 && state.snailLv < 4 ? '<small>Lv.4 起會多一隻蝸牛</small>' : ''}</div>
-      ${state.snailLv < SNAIL_MAX ? costBtn('buySnail', '', snailCost(state.snailLv), state.snailLv ? '升級' : '購買') : '<button disabled>MAX</button>'}</div>`;
 // 造景卡片：預覽圖、目前等級與功能、下一級、外觀選擇
 function sceneCard(p) {
   const st = state.scene[p.id], lv = st.lv, show = st.look || lv || 1;
@@ -260,7 +256,7 @@ const ACTIONS = {
   toggleFeeder() { state.feederOff = !state.feederOff; toast(`🤖 自動餵食器：${state.feederOff ? '關閉' : '開啟'}`); },
   buyFeeder() { if (state.feederLv < FEEDER_MAX && pay(feederCost(state.feederLv))) { state.feederLv++; toast(`自動餵食器 Lv.${state.feederLv}`); } },
   shopMode(m) { state.shopMode = m === 'dream' ? 'dream' : 'fish'; tabEl.scrollTop = 0; },
-  buySnail() { if (state.snailLv < SNAIL_MAX && pay(snailCost(state.snailLv))) { state.snailLv++; if (state.snailLv === 4) snails[1].x = W * .75; toast(state.snailLv === 4 ? '🐌 撿寶蝸牛 Lv.4，多了一隻蝸牛幫忙！' : `撿寶蝸牛 Lv.${state.snailLv}`); } },
+  buySnail() { if (state.snailLv < SNAIL_MAX && pay(snailCost(state.snailLv))) { state.snailLv++; const [n, d] = SNAIL_SKILLS[state.snailLv - 1]; toast(`🐌 撿寶蝸牛 Lv.${state.snailLv}：${n}（${d}）`); calcBonus(); } },
   buyEquip(k) {
     const e = EQUIP[k], key = k + 'Lv', lv = state[key] || 0;
     if (lv < 3 && pay(e.costs[lv])) { state[key] = lv + 1; calcBonus(); toast(`${e.icon} ${e.name} Lv.${lv + 1}`); }

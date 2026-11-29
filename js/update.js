@@ -149,17 +149,22 @@ function update(dt) {
       if (state.fish.some(f => f.hunger < 70) && state.coins >= fd.cost) { state.coins -= fd.cost; pellets.push(mkPellet(rand(60, W - 60), TOP - 20)); }
     }
   }
-  // 蝸牛
-  // 蝸牛：兩隻的時候各自負責半邊
-  const nS = snailCount();
-  for (let i = 0; i < nS; i++) {
-    const sn = snails[i], lo = nS > 1 && i === 1 ? W / 2 : 0, hi = nS > 1 && i === 0 ? W / 2 : W;
-    let best = null, bd = 1e9;
-    for (const t of state.treasures) if (t.landed && t.x >= lo && t.x < hi) { const d = Math.abs(t.x - sn.x); if (d < bd) { bd = d; best = t; } }
+  // 蝸牛：Lv2 優先撿快消失的、Lv3 一次收一群、Lv4 有機會價值 ×2（能力說明在 pets.js）
+  if (snailCount()) {
+    const sn = snails[0], lv = state.snailLv; let best = null, bd = 1e9, old = null;
+    for (const t of state.treasures) if (t.landed) {
+      if (lv >= 2 && t.age > 60 && (!old || t.age > old.age)) old = t;
+      const d = Math.abs(t.x - sn.x); if (d < bd) { bd = d; best = t; }
+    }
+    if (old) best = old;
     if (best) {
       const dx = best.x - sn.x; sn.dir = dx > 0 ? 1 : -1; sn.moving = Math.abs(dx) > 1;
-      sn.x += sn.dir * Math.min(Math.abs(dx), snailSpeed(state.snailLv) * dt);
-      if (Math.abs(best.x - sn.x) < 6) collectTreasure(best);
+      sn.x += sn.dir * Math.min(Math.abs(dx), snailSpeed() * dt);
+      if (Math.abs(best.x - sn.x) < 6) {
+        if (lv >= 4 && Math.random() < .15) { best.mult = (best.mult || 1) * 2; floatText(best.x, best.y - 34, '🍀 幸運 ×2', '#a8ffa8'); }
+        const near = lv >= 3 ? state.treasures.filter(t => t !== best && t.landed && Math.abs(t.x - best.x) < 90).slice(0, 8) : [];
+        collectTreasure(best); for (const t of near) collectTreasure(t);
+      }
     } else sn.moving = false;
   }
   // 打氣機：從右邊石頭冒出一串氣泡

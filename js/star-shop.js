@@ -16,6 +16,7 @@ let potionPause = false, potionActive = '';
 function applyPotions(B) {
   if (potionPause) return;
   for (const id in POTIONS) if (potionLeft(id) > 0) B[id] *= POTIONS[id].mul;
+  applyPets(B); // 小海星的祝福
 }
 const mmss = ms => { const s = Math.ceil(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60; return h ? `${h}:${String(m).padStart(2, '0')}:${String(ss).padStart(2, '0')}` : `${m}:${String(ss).padStart(2, '0')}`; };
 // 每秒更新左上角的藥水倒數；有藥水到期時重新計算加成

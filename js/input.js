@@ -52,6 +52,7 @@ canvas.addEventListener('pointerdown', e => {
   // 飼料選單打開時，點水族箱只是把選單關掉
   if (!$('#foodPop').hidden) { toggleFood(false); dragging = false; return; }
   if (POP.on) { popAt(p); return; }
+  if (petTap(p)) return; // 寵物（小貝殼、小海星）排在最前面，餵食模式也點得到
   if (bottleAt(p)) { openBottle(); return; }
   if (tapMeteor(p)) return;
   if (visitorAt(p)) { tapVisitor(); return; }
