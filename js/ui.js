@@ -141,18 +141,22 @@ function renderTab() {
       時間到大家一起生：<b>1～3 對生 1 隻、4～5 對生 2 隻、6～7 對生 3 隻、8～9 對生 4 隻、10 對以上生 5 隻</b>（水族箱空位不夠時會少生）。<br>
       離開遊戲時也會繼續繁殖，但每一對最多生一隻，生出來的小魚要回來餵才會長大。</div>`;
     if (!state.fish.length) h += '<p class="hint">還沒有魚，去魚店買幾隻吧！</p>';
-    const full = state.fish.length >= capacity();
+    const full = state.fish.length >= capacity(), fold = state.fishFold || {}, kinds = SPECIES.filter(sp => state.fish.some(f => f.sp === sp.id));
+    // 每種魚可以收起來，只留名稱和繁殖資訊（販賣全部、放生全部還是在）；也可以一次全部收起或展開
+    if (kinds.length > 1) h += `<div class="sortRow"><button class="ghost" data-act="foldAll">${kinds.every(sp => fold[sp.id]) ? '▼ 全部展開' : '▶ 全部收起'}（${kinds.length} 種魚）</button></div>`;
     for (const sp of SPECIES) {
       const list = state.fish.filter(f => f.sp === sp.id); if (!list.length) continue;
+      const open = !fold[sp.id];
       const adults = list.filter(f => f.growth >= 1), ready = adults.filter(f => f.hunger >= 40).length;
       const prog = Math.min(1, (state.breedT[sp.id] || 0) / sp.breedTime);
       const pairs = Math.floor(ready / 2), rate = B.breed;
       const left = Math.max(1, Math.ceil((sp.breedTime - (state.breedT[sp.id] || 0)) / rate));
       const status = full ? '水族箱已滿，無法繁殖' : ready >= 2 ? `繁殖中（${pairs} 對）・約 <b>${fmtTime(left)}</b> 後生 <b>${Math.min(litterSize(pairs), capacity() - state.fish.length)}</b> 隻小魚` : adults.length >= 2 ? '成魚肚子餓，暫停繁殖（餵飽就會繼續）' : '需要兩隻成魚才能繁殖';
       h += `<div class="card" style="flex-direction:column;align-items:stretch"><div class="row"><img src="${PREV[sp.id]}" alt="" style="width:60px;height:36px">
-        <div class="info"><b>${sp.name} × ${list.length}</b><small>成魚 ${adults.length}・未成年 ${list.length - adults.length}</small></div></div>
+        <div class="info"><b>${sp.name} × ${list.length}</b><small>成魚 ${adults.length}・未成年 ${list.length - adults.length}</small></div>
+        <button class="ghost foldBtn" data-act="toggleFold" data-arg="${sp.id}" aria-expanded="${open}" aria-label="${open ? '收起' : '展開'}${sp.name}">${open ? '▼' : '▶'}</button></div>
         <small style="color:var(--muted)">💞 ${status}</small><div class="bar"><i style="width:${prog * 100}%;background:#ff8fc8"></i></div>`;
-      for (const f of list) {
+      if (open) for (const f of list) {
         h += `<div class="row fishrow" style="margin-top:6px;font-size:13px"><span style="flex:1;min-width:110px">${f.shiny ? `✨${SHINY_NAME[f.shiny]}・` : ''}${f.name}・${stageName(f)}${hearts(f) ? ` ${'❤️'.repeat(hearts(f))}` : ''}${f.growth < 1 ? ` ${Math.floor(f.growth * 100)}%` : ''}
           <div class="bar"><i style="width:${f.hunger}%;background:${f.hunger < 30 ? 'var(--bad)' : 'var(--good)'}"></i></div></span>
           <button class="ghost" data-act="viewFish" data-arg="${f.id}">看</button><button data-act="sellFish" data-arg="${f.id}">賣 💰${fmt(sellPrice(f))}</button><button class="star" data-act="releaseFish" data-arg="${f.id}">放生 ⭐${releaseStars(f)}</button></div>`;
@@ -249,6 +253,11 @@ const ACTIONS = {
   buyEquip(k) {
     const e = EQUIP[k], key = k + 'Lv', lv = state[key] || 0;
     if (lv < 3 && pay(e.costs[lv])) { state[key] = lv + 1; calcBonus(); toast(`${e.icon} ${e.name} Lv.${lv + 1}`); }
+  },
+  toggleFold(id) { const f = state.fishFold || (state.fishFold = {}); if (f[id]) delete f[id]; else f[id] = 1; },
+  foldAll() {
+    const f = state.fishFold = state.fishFold || {}, kinds = SPECIES.filter(sp => state.fish.some(x => x.sp === sp.id));
+    if (kinds.every(sp => f[sp.id])) state.fishFold = {}; else for (const sp of kinds) f[sp.id] = 1;
   },
   toggleSort() { state.sortDesc = !state.sortDesc; tabEl.scrollTop = 0; },
   buyBg(id) { const bg = BG[id]; if (pay(bg.starPrice || bg.price, !!bg.starPrice)) { state.ownedBg.push(id); ACTIONS.useBg(id); } },
