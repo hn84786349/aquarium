@@ -45,7 +45,7 @@ const petSkin = kind => PET_SKINS[kind][P().skin[kind]] || PET_SKINS[kind].norma
 
 // ====== 畫小貝殼 ======
 const RAINBOW7 = ['#ff9ab8', '#ffc890', '#fff0a0', '#a8f0b8', '#a0d8ff', '#c8a8ff', '#ffb0e0'];
-function shellFan(c, hy, R, sy, sk, k0) {
+function petShellFan(c, hy, R, sy, sk, k0) {
   for (let k = 0; k < 7; k++) {
     const a0 = -Math.PI * .94 + k * Math.PI * .88 / 7, a1 = a0 + Math.PI * .88 / 7;
     polyFill(c, [[0, hy], [Math.cos(a0) * R, hy + Math.sin(a0) * R * sy], [Math.cos(a1) * R, hy + Math.sin(a1) * R * sy]], sk.rainbow ? RAINBOW7[(k + k0) % 7] : (k + k0) % 2 ? sk.a : sk.b);
@@ -57,12 +57,12 @@ function drawShellPet(c, x, y, s, sk, ready, tm) {
   c.save(); c.translate(x, y);
   if (ready) halo(c, 0, -s * .12, s * (1.05 + .1 * Math.sin(tm * 4)), sk.glow, .75);
   if (ready) {
-    shellFan(c, hy, R, 1.05, sk, 1);   // 後面的殼蓋（顏色錯開一格，和前面的下殼分得出來）
+    petShellFan(c, hy, R, 1.05, sk, 1);   // 後面的殼蓋（顏色錯開一格，和前面的下殼分得出來）
     c.fillStyle = sk.in; c.beginPath(); c.ellipse(0, hy - s * .1, R * .78, s * .2, 0, Math.PI, 0); c.fill();
     const py = hy - s * .26 + bob; halo(c, 0, py, s * .34, sk.glow, .9);
     const g = c.createRadialGradient(-s * .04, py - s * .04, 1, 0, py, s * .15); g.addColorStop(0, '#ffffff'); g.addColorStop(1, sk.pearl); c.fillStyle = g; circle(c, 0, py, s * .13); c.fill();
-    shellFan(c, hy, R, .5, sk, 0);                                                      // 前面的下殼
-  } else shellFan(c, hy, R, .95, sk, 0);
+    petShellFan(c, hy, R, .5, sk, 0);                                                      // 前面的下殼
+  } else petShellFan(c, hy, R, .95, sk, 0);
   c.strokeStyle = sk.rim; c.lineWidth = Math.max(1, s * .03); c.lineCap = 'round'; c.beginPath(); c.moveTo(-R * .94, hy); c.lineTo(R * .94, hy); c.stroke();
   polyFill(c, [[-s * .1, hy + s * .08], [s * .1, hy + s * .08], [0, hy - s * .04]], sk.rim);
   if (sk.stars) for (let i = 0; i < 5; i++) { c.fillStyle = `rgba(255,255,230,${.4 + .6 * Math.abs(Math.sin(tm * 2 + i * 1.7))})`; circle(c, (i - 2) * R * .38, hy - R * (.35 + (i % 2) * .22), 1.6); c.fill(); }
