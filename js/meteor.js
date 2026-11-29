@@ -12,7 +12,7 @@ function startShower() {
   toast('🌠 流星雨來了！掉到沙地上的金色星星要自己點來撿喔！');
 }
 function updateMeteor(dt) {
-  if (POP.on) return; // 戳泡泡時整個暫停
+  if (hideAll()) return; // 戳泡泡、猜杯子時整個暫停
   if (!shower) { meteorT -= dt; if (meteorT <= 0 && !document.hidden) startShower(); }
   else {
     const S = shower; S.t += dt;
@@ -29,7 +29,7 @@ function updateMeteor(dt) {
 }
 // 天空變暗和劃過的流星：畫在魚和寶物後面
 function drawMeteorBack() {
-  if (POP.on) return;
+  if (hideAll()) return;
   const c = ctx;
   if (shower) { const q = Math.min(1, shower.t / 3, (SHOWER_TIME - shower.t) / 3); c.fillStyle = `rgba(10,15,60,${.22 * q})`; c.fillRect(0, 0, W, H); }
   c.lineCap = 'round';
@@ -41,7 +41,7 @@ function drawMeteorBack() {
 }
 // 流星星星：比一般寶物大，有往上的光柱、一閃一閃的光暈，畫在最前面，在一堆寶物裡也看得到
 function drawMeteors() {
-  if (POP.on) return;
+  if (hideAll()) return;
   const c = ctx;
   for (const m of meteors) {
     const left = METEOR_LIFE - m.age, a = left < 15 ? .45 + .55 * Math.abs(Math.sin(T * 6)) : 1, pulse = .5 + .5 * Math.sin(T * 3 + m.spin);

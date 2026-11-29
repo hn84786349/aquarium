@@ -56,7 +56,7 @@ function rrect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x 
 const bottleY = () => TOP + 34 + Math.sin(T * 1.6) * 5;
 function bottleAt(p) { return bottle && Math.abs(p.x - bottle.x) < 42 && Math.abs(p.y - bottleY()) < 36; }
 function drawBottle() {
-  if (!bottle || POP.on) return;
+  if (!bottle || hideAll()) return;
   const x = bottle.x, y = bottleY(), c = ctx;
   halo(c, x, y, 46 + Math.sin(T * 3) * 4, '#fff0b0', .55);
   c.save(); c.translate(x, y); c.rotate(-.35 + Math.sin(T * 1.6) * .12);

@@ -197,5 +197,3 @@ Object.assign(ACTIONS, {
   },
   usePetSkin(arg) { const [kind, id] = arg.split(':'); P().skin[kind] = id; toast(`${kind === 'shell' ? '🦪' : '⭐'} 換成「${PET_SKINS[kind][id].name}」`); },
 });
-// 小章魚的小遊戲還沒做，先留一個空的判斷，之後做好就換掉
-const octoBusy = () => false;

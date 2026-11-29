@@ -120,7 +120,7 @@ function updateBreeding(dt) {
 function update(dt) {
   T += dt;
   updatePop(dt); if (followPt.t > 0) followPt.t = dragging && viewMode ? 2.5 : followPt.t - dt; // 手指按住不放時一直跟著
-  updateVisitor(dt); updateMeteor(dt); updateBottle(dt);
+  updateVisitor(dt); updateMeteor(dt); updateBottle(dt); updateOcto(dt);
   for (const f of state.fish) updateFish(f, dt);
   for (const f of starFish) updateStarFish(f, dt);
   for (let i = releasing.length - 1; i >= 0; i--) {

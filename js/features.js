@@ -113,7 +113,7 @@ function claimGift() {
   grant(rewardCoins(600 * k), rewardStars() * (d.streak % 7 === 0 ? 3 : 1), `🎁 每日禮物（連續 ${d.streak} 天）`);
   updateGiftDot();
 }
-const updateGiftDot = () => $('#giftBtn').classList.toggle('dot', !!state.daily && !state.daily.gift || !!state.wish && !state.wish.opened || !!state.order && !state.order.seen);
+const updateGiftDot = () => $('#giftBtn').classList.toggle('dot', !!state.daily && !state.daily.gift || !!state.wish && !state.wish.opened || !!state.order && !state.order.seen || !octoPlayed());
 // 圖鑑裡點魚可以切換外觀：一般 → 金色 → 白色 → 一般（不存檔，只是看看）
 const DEX_VIEW = {}, DEX_KINDS = ['', 'gold', 'white'];
 function dexCard(sp) {
@@ -156,7 +156,7 @@ function renderCollect() {
       <small>${!w.opened ? '今天的漂流瓶正在水面上漂，點它打開看看！找不到的話也可以按右邊直接撈起來。' : w.done ? '✅ 心願完成了！明天還會有新的漂流瓶喔' : `「${W0.note}」　進度 ${w.id === 'earn' ? `${fmt(w.p)} / ${fmt(w.n)}` : `${w.p} / ${w.n}`}`}　獎勵 💰${fmt(wishCoins())} ⭐${fmt(wishStars())}</small>
       ${w.opened ? `<div class="bar"><i style="width:${w.p / w.n * 100}%;background:${w.done ? 'var(--good)' : '#ff9ac0'}"></i></div>` : ''}</div>
       ${w.opened ? '' : '<button class="on" data-act="openBottle">撈起來</button>'}</div>`;
-    h += orderCardHtml();
+    h += orderCardHtml() + octoCardHtml();
     h += `<h4>📅 今日任務（每天更新，完成自動得到獎勵）</h4>`;
     for (const t of d.tasks) {
       const T0 = TASKS[t.id];

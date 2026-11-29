@@ -51,6 +51,7 @@ canvas.addEventListener('pointerdown', e => {
   dragging = true; const p = worldPos(e);
   // 飼料選單打開時，點水族箱只是把選單關掉
   if (!$('#foodPop').hidden) { toggleFood(false); dragging = false; return; }
+  if (octoBusy()) { octoTap(p); return; }
   if (POP.on) { popAt(p); return; }
   if (petTap(p)) return; // 寵物（小貝殼、小海星）排在最前面，餵食模式也點得到
   if (bottleAt(p)) { openBottle(); return; }
@@ -74,6 +75,7 @@ canvas.addEventListener('pointerdown', e => {
 });
 canvas.addEventListener('pointermove', e => {
   if (!dragging && e.pointerType !== 'mouse') return; const p = worldPos(e);
+  if (octoBusy()) return;
   if (POP.on) { if (dragging || e.pointerType === 'mouse') popAt(p); return; }
   if (viewMode && dragging && followPt.t > 0) followPt = { x: p.x, y: p.y, t: 2.5 };
   const t = treasureAt(p, 24); if (t && (dragging || e.buttons === 0)) collectTreasure(t);
