@@ -170,8 +170,7 @@ function renderTab() {
     h += `<h4>⚠️ 重新開始</h4><div ${col}><button class="ghost" data-act="reset">↺ 重新開始（清除所有進度）</button></div>`;
   }
   else if (tab === 'star') {
-    h += `<div class="bonus">把魚「放生」回大海就能獲得星星，越高階的魚星星越多（未成年的魚星星較少）。<br>
-      ${SPECIES.filter(sp => sp.tier <= shopLimit()).map(sp => `${sp.name} ⭐${sp.stars}`).join('・')}<br>累計獲得 ⭐${fmt(state.starEarned)}</div>`;
+    h += `<div class="bonus">把魚「放生」回大海就能獲得星星，越高階越多（每種魚放生的星星數，在「魚」頁的卡片上看得到）。<br>累計獲得 ⭐${fmt(state.starEarned)}</div>`;
     h += `<h4>🌟 夢幻魚（展示中 ${state.starShown.length}/${MAX_SHOWN}）　目前 ⭐${fmt(state.stars)}</h4><p class="hint">每種只能兌換一隻，不用餵食、不佔水族箱空間，產出的寶物更值錢。水族箱最多同時放 ${MAX_SHOWN} 隻，可以自由選擇要放哪幾隻。</p>`;
     let locked = 0;
     for (const [i, sp] of STARFISH.entries()) {
